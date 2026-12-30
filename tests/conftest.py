@@ -1,6 +1,9 @@
 """A few everyday words written for these tests, so nothing is downloaded."""
 
+import numpy as np
 import pytest
+
+from romanurdu.model import Settings, Transliterator
 
 WORDS = """
 zindagi zindgi زندگی|dost doost دوست|kitab kitaab کتاب|pani paani پانی|shukriya shukria شکریہ
@@ -30,3 +33,8 @@ def make_pairs() -> list[tuple[str, str]]:
 @pytest.fixture(scope="session")
 def pairs() -> list[tuple[str, str]]:
     return make_pairs()
+
+
+@pytest.fixture(scope="session")
+def model(pairs) -> Transliterator:
+    return Transliterator.train(pairs, np.ones(len(pairs)), Settings(order=4))

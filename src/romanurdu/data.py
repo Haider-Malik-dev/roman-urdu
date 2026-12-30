@@ -121,11 +121,11 @@ def _need(folder: Path, name: str) -> Path:
     return path
 
 
-def load_pairs(folder: Path) -> dict[str, list[Pair]]:
+def load_pairs(folder: Path, splits: Iterable[str] = SPLITS) -> dict[str, list[Pair]]:
     """Cleaned pairs by split. A pair that is empty in one script after cleaning is dropped."""
     pairs: dict[str, list[Pair]] = {}
     with zipfile.ZipFile(_need(folder, "pairs.zip")) as archive:
-        for split in SPLITS:
+        for split in splits:
             seen: dict[Pair, None] = {}
             with archive.open(f"urd_{split}.json") as lines:
                 for line in lines:
