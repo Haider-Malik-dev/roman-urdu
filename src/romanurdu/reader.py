@@ -33,7 +33,7 @@ class Reader:
         self.counts = counts
         self.settings = settings
         self.learned_from = tuple(learned_from)
-        self._total = sum(counts.values()) or 1
+        self._seen: dict[str, list[Guess]] = {}
 
     def rank(self, guesses: Sequence[Guess], list_weight: float | None = None) -> list[Guess]:
         """Weigh what the letters say against how common each word is in Urdu."""
@@ -54,9 +54,10 @@ class Reader:
     def read(self, words: Sequence[str], most: int = 5) -> list[list[Guess]]:
         """Urdu spellings of Roman words, best first, with the chance that each one is right."""
         cleaned = [clean.roman(word) for word in words]
-        distinct = list(dict.fromkeys(cleaned))
-        found = dict(zip(distinct, self.model.read(distinct, CANDIDATES), strict=True))
-        return [self.rank(found[word])[:most] for word in cleaned]
+        new = [word for word in dict.fromkeys(cleaned) if word not in self._seen]
+        for word, guesses in zip(new, self.model.read(new, CANDIDATES), strict=True):
+            self._seen[word] = self.rank(guesses)
+        return [self._seen[word][:most] for word in cleaned]
 
     def read_message(self, message: str) -> str:
         """The message in Urdu script. Links, numbers and Urdu words stay as they are."""
