@@ -73,8 +73,9 @@ words it has met, so it gets none of these.
 
 - **Read the last row with care.** Most of these test words were picked from the same Wikipedia text
   that the word list is counted on, and 77% of the test rows are in the list. So the row above it is
-  the fair one for a new word. The sentences come from other pages, which is why they are the better
-  test of the list.
+  the fair one for a new word. The sentences are the better test of the list, because they come from
+  other articles. 460 of them do occur in the text behind the list, mostly headings and stock phrases
+  of two words. Without those 460 the error rate is 15.8%, so they change next to nothing.
 - **"Never seen" needed a check.** As written, no test word is in training. With Arabic and Urdu forms
   of one letter treated as the same, 116 of 6,321 are, and they are left out above. With them the
   first answer is right 42.3% of the time, so they hardly matter.
