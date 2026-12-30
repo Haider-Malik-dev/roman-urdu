@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from itertools import pairwise
 
 import numpy as np
@@ -139,9 +139,14 @@ def evaluate_words(
     }
 
 
+def roman_words(sentences: Sequence[tuple[str, str]]) -> list[str]:
+    """Every different Roman word, for reading all of them at once."""
+    return sorted({token.word for text, _ in sentences for token in clean.tokens(text)})
+
+
 def evaluate_sentences(
     sentences: Sequence[tuple[str, str]],
-    systems: Mapping[str, Callable[[Sequence[str]], Readings]],
+    systems: Mapping[str, Mapping[str, list[Guess]]],
     known: set[str],
 ) -> dict:
     """Word error rate over whole sentences, every word read on its own.
@@ -152,7 +157,6 @@ def evaluate_sentences(
     roman = [[token.word for token in clean.tokens(text)] for text, _ in sentences]
     truth = [urdu_words(native) for _, native in sentences]
     rows = [row for row, words in enumerate(truth) if words and roman[row]]
-    distinct = sorted({word for row in rows for word in roman[row]})
     total = sum(len(truth[row]) for row in rows)
     level = [row for row in rows if len(truth[row]) == len(roman[row])]
     wanted = [word for row in level for word in truth[row]]
@@ -165,8 +169,7 @@ def evaluate_sentences(
         "new_word_share": float(new.mean()),
         "systems": {},
     }
-    for name, read in systems.items():
-        found = dict(zip(distinct, read(distinct), strict=True))
+    for name, found in systems.items():
         first = {word: guesses[0].urdu if guesses else "" for word, guesses in found.items()}
         errors_ = sum(distance([first[w] for w in roman[row]], truth[row]) for row in rows)
         guesses = [found[word] for row in level for word in roman[row]]

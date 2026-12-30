@@ -58,11 +58,9 @@ def test_confidence_compares_what_it_says_with_what_is_right():
 
 
 def test_sentences_are_scored_by_word():
-    table = {"din": "دن", "raat": "رت", "aur": "اور"}
+    table = {"din": only("دن"), "raat": only("رت"), "aur": only("اور")}
     sentences = [("Din aur raat", "دن اور رات۔"), ("din", "دن رات")]
-    report = ev.evaluate_sentences(
-        sentences, {"table": lambda words: [only(table[word]) for word in words]}, {"دن", "اور"}
-    )
+    report = ev.evaluate_sentences(sentences, {"table": table}, {"دن", "اور"})
     assert report["words"] == 5
     assert np.isclose(report["systems"]["table"]["word_error_rate"], 2 / 5)
     assert report["sentences_with_equal_word_count"] == 1

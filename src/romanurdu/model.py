@@ -29,9 +29,9 @@ class Settings:
     discount: float = 0.75
     mined_share: float = 0.3
     mined_weight: float = 0.3
-    list_weight: float = 0.0
-    unlisted: float = 0.5
-    sharpness: float = 1.0
+    list_weight: float = 1.0
+    unlisted: float = 0.05
+    sharpness: float = 0.7
 
 
 @dataclass

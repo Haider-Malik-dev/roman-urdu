@@ -24,63 +24,59 @@ def _table(rows: Sequence[Sequence[str]]) -> str:
     )
 
 
-def _certain(words: Sequence[str]) -> ev.Readings:
-    return [[Guess(word, 1.0)] if word else [] for word in words]
+def _percent(value: float | None) -> str:
+    return "none" if value is None else f"{value:.1%}"
+
+
+def _read_all(words: Sequence[str], train: Sequence[data.Pair], reader: Reader) -> dict:
+    """What every system makes of every word. The simple ones give one answer and no chance."""
+    nearest = NearestSpelling([(pair.roman, pair.urdu) for pair in train])
+    letters = dict(zip(words, reader.model.read(words, CANDIDATES), strict=True))
+    return {
+        "letter table": {word: [Guess(letter_table(word), 1.0)] for word in words},
+        "nearest spelling": {word: [Guess(nearest.read(word), 1.0)] for word in words},
+        MODEL: letters,
+        WITH_LIST: {word: reader.rank(guesses) for word, guesses in letters.items()},
+    }
 
 
 def test_words(folder: Path, reader: Reader) -> tuple[dict, str]:
     train, test = data.load_pairs(folder, "train"), data.load_pairs(folder, "test")
     raw_train = {pair.urdu for pair in data.raw_pairs(folder, "train")}
     raw_test = {pair.urdu for pair in data.raw_pairs(folder, "test")}
-    result = {"overlap": ev.overlap(train, test, len(raw_train & raw_test))}
+    shared = len(raw_train & raw_test)
     del raw_train
-    typed = [pair.roman for pair in test]
-    distinct = sorted(set(typed))
-    raw = dict(zip(distinct, reader.model.read(distinct, CANDIDATES), strict=True))
-    listed = {word: reader.rank(guesses) for word, guesses in raw.items()}
-    nearest = NearestSpelling([(pair.roman, pair.urdu) for pair in train])
-    closest = {word: nearest.read(word) for word in distinct}
-    systems = {
-        "letter table": _certain([letter_table(word) for word in typed]),
-        "nearest spelling": _certain([closest[word] for word in typed]),
-        MODEL: [raw[word] for word in typed],
-        WITH_LIST: [listed[word] for word in typed],
+    answers = _read_all(sorted({pair.roman for pair in test}), train, reader)
+    systems = {name: [found[pair.roman] for pair in test] for name, found in answers.items()}
+    result = {
+        "overlap": ev.overlap(train, test, shared),
+        "test_rows_in_the_word_list": sum(p.urdu in reader.counts for p in test) / len(test),
+        **ev.evaluate_words(train, test, systems, MODEL),
     }
-    result |= ev.evaluate_words(train, test, systems, MODEL)
-    result["test_words_in_the_word_list"] = sum(p.urdu in reader.counts for p in test) / len(test)
-    result["confidence_with_word_list"] = ev.confidence(
-        [pair.urdu for pair in test], systems[WITH_LIST]
-    )
     rows = [["", "all rows", "", "new words", "", ""]]
     rows.append(["", "top 1", "top 5", "top 1", "top 5", "letter errors"])
     for name in systems:
         every, new = result["all_words"][name], result["new_words"][name]
         rows.append(
             [name]
-            + [f"{every[key]:.1%}" for key in ("top1", "top5")]
-            + [f"{new[key]:.1%}" for key in ("top1", "top5", "letter_error_rate")]
+            + [_percent(every[key]) for key in ("top1", "top5")]
+            + [_percent(new[key]) for key in ("top1", "top5", "letter_error_rate")]
         )
     return result, _table(rows)
 
 
 def test_sentences(folder: Path, reader: Reader) -> tuple[dict, str]:
+    sentences = data.load_sentences(folder, "test")
     train = data.load_pairs(folder, "train")
-    nearest = NearestSpelling([(pair.roman, pair.urdu) for pair in train])
-
     result = ev.evaluate_sentences(
-        data.load_sentences(folder, "test"),
-        {
-            "letter table": lambda words: _certain([letter_table(word) for word in words]),
-            "nearest spelling": lambda words: _certain([nearest.read(word) for word in words]),
-            MODEL: lambda words: reader.model.read(words, 1),
-            WITH_LIST: lambda words: reader.read(words, 1),
-        },
+        sentences,
+        _read_all(ev.roman_words(sentences), train, reader),
         {pair.urdu for pair in train} | set(reader.counts),
     )
     rows = [["", "word error rate", "known words right", "new words right"]]
     for name, scores in result["systems"].items():
         keys = ("word_error_rate", "known_words_right", "new_words_right")
-        rows.append([name] + [f"{scores[key]:.1%}" for key in keys])
+        rows.append([name] + [_percent(scores[key]) for key in keys])
     return result, _table(rows)
 
 
@@ -126,9 +122,9 @@ def test_search(folder: Path, reader: Reader) -> tuple[dict, str]:
             rows.append(
                 [
                     f"{direction.replace('_', ' ')}, {name}",
-                    f"{scores['found']:.1%}",
+                    _percent(scores["found"]),
                     f"{scores['wrong_per_query']:.2f}",
-                    f"{scores['right_among_returned']:.1%}",
+                    _percent(scores["right_among_returned"]),
                 ]
             )
     return result, _table(rows)

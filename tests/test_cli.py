@@ -1,0 +1,69 @@
+import json
+
+import pytest
+from typer.testing import CliRunner
+
+from romanurdu.cli import app
+from romanurdu.model import Settings
+from romanurdu.reader import Reader
+
+runner = CliRunner()
+
+
+@pytest.fixture(scope="module")
+def saved(model, tmp_path_factory):
+    path = tmp_path_factory.mktemp("models") / "reader.npz"
+    Reader(model, {"کتاب": 40, "خبر": 50}, Settings(), ["train", "test"]).save(path)
+    return str(path)
+
+
+def test_read_writes_urdu(saved):
+    result = runner.invoke(app, ["read", "Kitab 5", "--model", saved])
+    assert result.exit_code == 0, result.output
+    assert result.output == "کتاب 5\n"
+
+
+def test_read_lists_alternatives_from_stdin(saved):
+    result = runner.invoke(
+        app, ["read", "-", "--top", "3", "--model", saved], input="kitab khabar\n"
+    )
+    first, second = result.output.splitlines()
+    assert first.startswith("kitab   کتاب ")
+    assert second.count("%") == 3
+
+
+def test_read_json(saved):
+    result = runner.invoke(app, ["read", "khabar", "--json", "--top", "2", "--model", saved])
+    report = json.loads(result.output)
+    assert report["words"][0]["word"] == "khabar"
+    assert len(report["words"][0]["readings"]) == 2
+
+
+def test_find_prints_messages_in_both_scripts(saved, tmp_path):
+    messages = tmp_path / "messages.txt"
+    messages.write_text("koi khaber hai\nkhana garam hai\nیہ خبر ہے\n", encoding="utf-8")
+    result = runner.invoke(
+        app, ["find", "khabar", str(messages), "--similar", "0.1", "--model", saved]
+    )
+    assert result.exit_code == 0, result.output
+    assert "1: koi khaber hai  [khaber " in result.output
+    assert "3: یہ خبر ہے  [خبر " in result.output
+    assert "2 of 3 messages" in result.output
+
+
+def test_find_wants_one_word(saved, tmp_path):
+    result = runner.invoke(app, ["find", "do lafz", str(tmp_path / "x.txt"), "--model", saved])
+    assert result.exit_code == 2
+    assert "exactly one word" in result.output
+
+
+def test_read_before_training_says_what_to_run(tmp_path):
+    result = runner.invoke(app, ["read", "kitab", "--model", str(tmp_path / "none.npz")])
+    assert result.exit_code == 2
+    assert "romanurdu train" in result.output
+
+
+def test_a_model_that_saw_the_test_words_is_refused(saved):
+    result = runner.invoke(app, ["evaluate", "words", "--model", saved])
+    assert result.exit_code == 2
+    assert "has seen the test words" in result.output
