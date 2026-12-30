@@ -54,12 +54,10 @@ def fit(
     size: int,
     order: int = 5,
     discount: float = 0.75,
-    keep: float = 0.0,
 ) -> Ngrams:
     """Kneser-Ney smoothing with one discount.
 
     `chunks` has one word per row, filled up with -1. `weight` says how much a word counts.
-    Histories of two or more chunks seen no more than `keep` times are dropped to save space.
     """
     words = len(chunks)
     length = (chunks >= 0).sum(axis=1)
@@ -79,29 +77,23 @@ def fit(
     states = 1 + size
     for k in range(2, order + 1):
         at = np.flatnonzero(place >= k - 1)
-        at = at[state[at - 1] > 0]
         key, one, inverse = np.unique(
             state[at - 1] * size + token[at], return_index=True, return_inverse=True
         )
-        count = np.bincount(inverse, mass[at])
-        starts = place[at[one]] == k - 1
-        gram = {
-            "context": key // size,
-            "chunk": key % size,
-            "suffix": state[at[one]],
-            "count": count,
-            "starts": starts,
-        }
-        kept = np.flatnonzero((count > keep) if k > 2 else count > 0)
-        number = np.zeros(len(key), dtype=np.int64)
-        number[kept] = states + np.arange(len(kept))
-        gram["kept"], gram["number"] = kept, number
-        grams.append(gram)
-        after = np.zeros(total, dtype=np.int64)
-        after[at] = number[inverse]
+        grams.append(
+            {
+                "context": key // size,
+                "chunk": key % size,
+                "suffix": state[at[one]],
+                "count": np.bincount(inverse, mass[at]),
+                "starts": place[at[one]] == k - 1,
+                "number": states + np.arange(len(key)),
+            }
+        )
+        state = np.zeros(total, dtype=np.int64)
+        state[at] = grams[-1]["number"][inverse]
         if k < order:
-            states += len(kept)
-        state = after
+            states += len(key)
     shorter = np.zeros(states, dtype=np.int64)
     leave = np.zeros(states)
 
@@ -123,30 +115,23 @@ def fit(
 
     for k in range(2, order + 1):
         gram = grams[k - 2]
-        count = gram["count"]
+        context, count, suffix = gram["context"], gram["count"], gram["suffix"]
         if k < order:
-            kinds = left_neighbours(k, states)
             # Nothing can come before the start of a word, so those keep their real count.
-            count = np.where(gram["starts"], count, kinds[gram["number"]])
-            count = np.where(gram["number"] > 0, count, np.minimum(gram["count"], 1))
-        context, kept = gram["context"], gram["kept"]
+            count = np.where(gram["starts"], count, left_neighbours(k, states)[gram["number"]])
         everything = np.bincount(context, count, minlength=states)
-        everything[everything == 0] = 1
-        reduced = _discounted(count, discount)[kept]
-        context = context[kept]
-        share = 1 - np.bincount(context, reduced, minlength=states) / everything
+        reduced = _discounted(count, discount)
         used = np.unique(context)
+        share = np.ones(states)
+        share[used] -= np.bincount(context, reduced, minlength=states)[used] / everything[used]
         leave[used] = np.log(np.maximum(share[used], 1e-12))
-        value = reduced / everything[context] + share[context] * p[gram["suffix"][kept]]
-        keys.append(context * size + gram["chunk"][kept])
+        value = reduced / everything[context] + share[context] * p[suffix]
+        keys.append(context * size + gram["chunk"])
         logps.append(np.log(value))
         if k < order:
-            number = gram["number"][kept]
-            p[number] = value
-            shorter[number] = gram["suffix"][kept]
-            targets.append(number)
-        else:
-            targets.append(gram["suffix"][kept])
+            p[gram["number"]] = value
+            shorter[gram["number"]] = suffix
+        targets.append(gram["number"] if k < order else suffix)
     key = np.concatenate(keys)
     by = np.argsort(key)
     return Ngrams(

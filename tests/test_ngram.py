@@ -16,8 +16,8 @@ def after(model, history):
 
 
 def test_chances_after_any_history_add_up():
-    for keep in (0, 1):
-        model = fit(WORDS, np.ones(5), size=5, order=3, keep=keep)
+    for weight in (np.ones(5), np.array([1, 0.3, 0.3, 1, 0.3])):
+        model = fit(WORDS, weight, size=5, order=3)
         for history in ([], [A], [A, B], [B], [C, C, A], [C, B, A, B]):
             assert np.isclose(sum(after(model, history).values()), 1, atol=1e-5)
 

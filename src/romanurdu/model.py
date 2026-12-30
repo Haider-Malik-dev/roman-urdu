@@ -27,7 +27,6 @@ class Settings:
 
     order: int = 5
     discount: float = 0.75
-    keep: float = 0.0
     mined_share: float = 0.3
     mined_weight: float = 0.3
     list_weight: float = 0.0
@@ -120,7 +119,7 @@ class Transliterator:
         rows = np.full(chunks.shape, -1, dtype=np.int64)
         rows[chunks >= 0] = numbers + 2
         usage = np.bincount(numbers, np.repeat(weight, (chunks >= 0).sum(axis=1)))
-        ngrams = fit(rows, weight, len(codes) + 2, settings.order, settings.discount, settings.keep)
+        ngrams = fit(rows, weight, len(codes) + 2, settings.order, settings.discount)
         return cls(codes, usage, ngrams)
 
     def read(self, words: Sequence[str], most: int = 10, beam: int = BEAM) -> list[list[Guess]]:
