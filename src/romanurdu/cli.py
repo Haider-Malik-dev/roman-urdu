@@ -103,12 +103,24 @@ def read(
             {"word": word, "readings": [vars(guess) for guess in guesses]}
             for word, guesses in zip(words, readings, strict=True)
         ]
-        typer.echo(json.dumps({"urdu": reader.read_message(text), "words": rows}))
+        report = {"urdu": reader.read_message(text), "words": rows}
+        typer.echo(json.dumps(report, ensure_ascii=False))
         return
     width = max((len(word) for word in words), default=0)
     for word, guesses in zip(words, readings, strict=True):
         found = "  ".join(f"{guess.urdu} {_chance(guess.chance)}" for guess in guesses)
         typer.echo(f"{word:<{width}}  {found}")
+
+
+def _read_text(file: Path) -> str:
+    try:
+        return sys.stdin.read() if str(file) == "-" else file.read_text(encoding="utf-8-sig")
+    except FileNotFoundError as error:
+        raise _fail(f"{file} not found") from error
+    except UnicodeDecodeError as error:
+        raise _fail(f"{file} is not UTF-8 text. Save it as UTF-8 and try again.") from error
+    except OSError as error:
+        raise _fail(f"cannot read {file}: {error.strerror}") from error
 
 
 @app.command()
@@ -125,10 +137,7 @@ def find(
     if len(query) != 1:
         raise _fail("give exactly one word to look for")
     reader = _load(model)
-    if str(file) != "-" and not file.exists():
-        raise _fail(f"{file} not found")
-    text = sys.stdin.read() if str(file) == "-" else file.read_text(encoding="utf-8-sig")
-    lines = text.splitlines()
+    lines = _read_text(file).splitlines()
     found = [tokens(line) for line in lines]
     index = Index(reader.model, [(token.word, token.is_urdu) for line in found for token in line])
     matches = index.find(query, similar)[0]

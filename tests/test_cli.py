@@ -39,6 +39,7 @@ def test_read_json(saved):
     report = json.loads(result.output)
     assert report["words"][0]["word"] == "khabar"
     assert len(report["words"][0]["readings"]) == 2
+    assert '"urdu": "خبر"' in result.output
 
 
 def test_find_prints_messages_in_both_scripts(saved, tmp_path):
@@ -51,6 +52,19 @@ def test_find_prints_messages_in_both_scripts(saved, tmp_path):
     assert "1: koi khaber hai  [khaber " in result.output
     assert "3: یہ خبر ہے  [خبر " in result.output
     assert "2 of 3 messages" in result.output
+
+
+def test_find_says_why_a_file_cannot_be_read(saved, tmp_path):
+    old = tmp_path / "old.txt"
+    old.write_bytes("koi خبر hai\n".encode("cp1256"))
+    for path, reason in (
+        (old, "is not UTF-8 text"),
+        (tmp_path, "cannot read"),
+        (tmp_path / "none.txt", "not found"),
+    ):
+        result = runner.invoke(app, ["find", "khabar", str(path), "--model", saved])
+        assert result.exit_code == 2
+        assert reason in result.output
 
 
 def test_find_wants_one_word(saved, tmp_path):
