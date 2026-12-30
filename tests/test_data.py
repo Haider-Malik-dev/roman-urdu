@@ -20,9 +20,8 @@ def write_zip(folder, rows):
 
 def test_pairs_are_cleaned_and_listed_once(tmp_path):
     write_zip(tmp_path, {"train": [("Kitab", "كتاب"), ("kitab", "کتاب"), ("...", "کتاب")]})
-    pairs = data.load_pairs(tmp_path)
-    assert pairs["train"] == [data.Pair("kitab", "کتاب", "Dakshina")]
-    assert pairs["test"] == []
+    assert data.load_pairs(tmp_path, "train") == [data.Pair("kitab", "کتاب", "Dakshina")]
+    assert data.load_pairs(tmp_path, "test") == []
 
 
 def test_words_are_counted_without_punctuation(tmp_path):
@@ -33,7 +32,7 @@ def test_words_are_counted_without_punctuation(tmp_path):
 
 def test_missing_file_says_what_to_run(tmp_path):
     with pytest.raises(data.DataError, match="romanurdu download"):
-        data.load_pairs(tmp_path)
+        data.load_pairs(tmp_path, "train")
 
 
 def test_a_changed_file_is_refused(tmp_path):

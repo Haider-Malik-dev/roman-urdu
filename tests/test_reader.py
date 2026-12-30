@@ -1,0 +1,38 @@
+import numpy as np
+import pytest
+
+from romanurdu.model import Guess, Settings
+from romanurdu.reader import Reader
+
+
+@pytest.fixture(scope="module")
+def reader(model):
+    counts = {"خبر": 50, "کتاب": 40, "دن": 30}
+    return Reader(model, counts, Settings(list_weight=0.5), ["train"])
+
+
+def test_a_common_word_moves_up(reader):
+    guesses = [Guess("کھبر", 0.5), Guess("خبر", 0.4)]
+    assert reader.rank(guesses)[0].urdu == "خبر"
+    assert reader.rank(guesses, list_weight=0)[0].urdu == "کھبر"
+    assert np.isclose(sum(guess.chance for guess in reader.rank(guesses)), 1)
+
+
+def test_message_keeps_numbers_links_and_urdu(reader):
+    out = reader.read_message("Kitab 2,500 ki hai? خبر: https://example.com/kitab?a=1 din.")
+    assert out.startswith("کتاب 2,500 ")
+    assert "؟ خبر: https://example.com/kitab?a=1 دن۔" in out
+
+
+def test_saved_reader_gives_the_same_answers(reader, tmp_path):
+    path = tmp_path / "models" / "small.npz"
+    reader.save(path)
+    again = Reader.load(path)
+    assert again.learned_from == ("train",)
+    assert again.settings == reader.settings
+    assert again.read(["kitab", "mohabat"]) == reader.read(["kitab", "mohabat"])
+
+
+def test_empty_and_unreadable_words_have_no_guess(reader):
+    assert reader.read(["", "123"]) == [[], []]
+    assert reader.read_message("") == ""

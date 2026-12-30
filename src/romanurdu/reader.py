@@ -1,0 +1,116 @@
+"""The trained reader: chunk model, Urdu word counts, and whole messages."""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+
+from romanurdu import clean
+from romanurdu.model import Guess, Settings, Transliterator
+from romanurdu.ngram import Ngrams
+
+CANDIDATES = 40  # readings per word that the word list may reorder
+_MARKS = str.maketrans({"?": "؟", ",": "،", ";": "؛"})
+_MARK = re.compile(r"(?<!\d)[?,;]|[?,;](?!\d)")
+_FULL_STOP = re.compile(r"(?<!\.)\.(?=\s|$)")
+
+
+class Reader:
+    def __init__(
+        self,
+        model: Transliterator,
+        counts: Mapping[str, int],
+        settings: Settings,
+        learned_from: Sequence[str] = (),
+    ) -> None:
+        self.model = model
+        self.counts = counts
+        self.settings = settings
+        self.learned_from = tuple(learned_from)
+        self._total = sum(counts.values()) or 1
+
+    def rank(self, guesses: Sequence[Guess], list_weight: float | None = None) -> list[Guess]:
+        """Weigh what the letters say against how common each word is in Urdu."""
+        weight = self.settings.list_weight if list_weight is None else list_weight
+        if not guesses:
+            return []
+        scores = [
+            math.log(guess.chance)
+            + weight * math.log(self.counts.get(guess.urdu, 0) + self.settings.unlisted)
+            for guess in guesses
+        ]
+        top = max(scores)
+        shares = [math.exp(self.settings.sharpness * (score - top)) for score in scores]
+        total = sum(shares)
+        ranked = [Guess(g.urdu, s / total) for g, s in zip(guesses, shares, strict=True)]
+        return sorted(ranked, key=lambda guess: -guess.chance)
+
+    def read(self, words: Sequence[str], most: int = 5) -> list[list[Guess]]:
+        """Urdu spellings of Roman words, best first, with the chance that each one is right."""
+        cleaned = [clean.roman(word) for word in words]
+        distinct = list(dict.fromkeys(cleaned))
+        found = dict(zip(distinct, self.model.read(distinct, CANDIDATES), strict=True))
+        return [self.rank(found[word])[:most] for word in cleaned]
+
+    def read_message(self, message: str) -> str:
+        """The message in Urdu script. Links, numbers and Urdu words stay as they are."""
+        roman = [token for token in clean.tokens(message) if not token.is_urdu]
+        parts, end = [], 0
+        for token, guesses in zip(roman, self.read([t.word for t in roman], 1), strict=True):
+            parts.append(_punctuate(message[end : token.start]))
+            parts.append(guesses[0].urdu if guesses else token.text)
+            end = token.start + len(token.text)
+        return "".join([*parts, _punctuate(message[end:])])
+
+    def save(self, path: Path) -> None:
+        """Plain arrays only, so opening a model file never runs code from it."""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        grams = self.model.ngrams
+        about = {**asdict(self.settings), "learned_from": self.learned_from, "size": grams.size}
+        np.savez_compressed(
+            path,
+            about=np.array(json.dumps(about)),
+            codes=self.model.codes,
+            usage=self.model.usage,
+            keys=grams.keys,
+            logp=grams.logp,
+            target=grams.target,
+            shorter=grams.shorter,
+            leave=grams.leave,
+            words=np.array("\n".join(self.counts)),
+            counts=np.array(list(self.counts.values()), dtype=np.int64),
+        )
+
+    @classmethod
+    def load(cls, path: Path) -> Reader:
+        with np.load(path, allow_pickle=False) as saved:
+            about = json.loads(str(saved["about"]))
+            learned_from, size = about.pop("learned_from"), about.pop("size")
+            grams = Ngrams(
+                size, *(saved[k] for k in ("keys", "logp", "target", "shorter", "leave"))
+            )
+            words = str(saved["words"])
+            counts = dict(
+                zip(words.split("\n") if words else [], saved["counts"].tolist(), strict=True)
+            )
+            model = Transliterator(saved["codes"], saved["usage"], grams)
+        return cls(model, counts, Settings(**about), learned_from)
+
+
+def _punctuate(text: str) -> str:
+    """Urdu punctuation between words, but not inside a link or a number."""
+    parts, end = [], 0
+    for link in clean.LINK.finditer(text):
+        parts += [_urdu_marks(text[end : link.start()]), link[0]]
+        end = link.end()
+    return "".join([*parts, _urdu_marks(text[end:])])
+
+
+def _urdu_marks(text: str) -> str:
+    return _FULL_STOP.sub("۔", _MARK.sub(lambda mark: mark[0].translate(_MARKS), text))

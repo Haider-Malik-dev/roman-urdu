@@ -28,6 +28,7 @@ class Settings:
     order: int = 5
     discount: float = 0.75
     keep: float = 0.0
+    mined_share: float = 0.3
     mined_weight: float = 0.3
     list_weight: float = 0.0
     unlisted: float = 0.5

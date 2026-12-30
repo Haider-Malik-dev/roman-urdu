@@ -9,8 +9,7 @@ import re
 import urllib.request
 import zipfile
 from collections import Counter
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections.abc import Iterator
 from pathlib import Path
 from typing import NamedTuple
 
@@ -74,8 +73,7 @@ class DataError(ValueError):
     """A file is missing or is not what this package expects, with a message that says why."""
 
 
-@dataclass(frozen=True)
-class Pair:
+class Pair(NamedTuple):
     roman: str
     urdu: str
     source: str
@@ -107,7 +105,7 @@ def fetch(part: Part, dest: Path) -> Path:
     return dest
 
 
-def download(folder: Path, files: dict[str, Part] = FILES) -> Iterable[Path]:
+def download(folder: Path, files: dict[str, Part] = FILES) -> Iterator[Path]:
     """Fetch what is not there yet."""
     for name, part in files.items():
         dest = folder / name
@@ -121,24 +119,25 @@ def _need(folder: Path, name: str) -> Path:
     return path
 
 
-def load_pairs(folder: Path, splits: Iterable[str] = SPLITS) -> dict[str, list[Pair]]:
-    """Cleaned pairs by split. A pair that is empty in one script after cleaning is dropped."""
-    pairs: dict[str, list[Pair]] = {}
-    with zipfile.ZipFile(_need(folder, "pairs.zip")) as archive:
-        for split in splits:
-            seen: dict[Pair, None] = {}
-            with archive.open(f"urd_{split}.json") as lines:
-                for line in lines:
-                    row = json.loads(line)
-                    pair = Pair(
-                        clean.roman(row["english word"]),
-                        clean.urdu(row["native word"]),
-                        row["source"],
-                    )
-                    if pair.roman and pair.urdu:
-                        seen[pair] = None
-            pairs[split] = list(seen)
-    return pairs
+def raw_pairs(folder: Path, split: str) -> Iterator[Pair]:
+    """The rows of one split as they are in the file."""
+    with (
+        zipfile.ZipFile(_need(folder, "pairs.zip")) as archive,
+        archive.open(f"urd_{split}.json") as lines,
+    ):
+        for line in lines:
+            row = json.loads(line)
+            yield Pair(row["english word"], row["native word"], row["source"])
+
+
+def load_pairs(folder: Path, split: str) -> list[Pair]:
+    """Cleaned pairs. A pair that is empty in one script after cleaning is dropped."""
+    seen: dict[Pair, None] = {}
+    for raw in raw_pairs(folder, split):
+        pair = Pair(clean.roman(raw.roman), clean.urdu(raw.urdu), raw.source)
+        if pair.roman and pair.urdu:
+            seen[pair] = None
+    return list(seen)
 
 
 def load_sentences(folder: Path, split: str) -> list[tuple[str, str]]:
