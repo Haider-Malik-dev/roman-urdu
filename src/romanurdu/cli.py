@@ -74,6 +74,13 @@ def train(
     typer.echo(f"saved {out}, {len(reader.counts):,} words in the list")
 
 
+def _chance(value: float) -> str:
+    """No reading is certain, so rounding never says 0% or 100%."""
+    if value > 0.99:
+        return ">99%"
+    return f"{value:.0%}" if value >= 0.01 else "<1%"
+
+
 @app.command()
 def read(
     message: Annotated[str, typer.Argument(help="A message, or - to read it from stdin")],
@@ -100,7 +107,7 @@ def read(
         return
     width = max((len(word) for word in words), default=0)
     for word, guesses in zip(words, readings, strict=True):
-        found = "  ".join(f"{guess.urdu} {guess.chance:.0%}" for guess in guesses)
+        found = "  ".join(f"{guess.urdu} {_chance(guess.chance)}" for guess in guesses)
         typer.echo(f"{word:<{width}}  {found}")
 
 
@@ -183,7 +190,7 @@ def evaluate(
 
 
 def _cell(key: str, value: str | float) -> str:
-    return f"{key} {value:.4g}" if isinstance(value, int | float) else value
+    return f"{key} {value:.4g}" if isinstance(value, int | float) else f"{key} {value}"
 
 
 @app.command()

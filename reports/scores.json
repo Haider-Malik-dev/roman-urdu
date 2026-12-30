@@ -1,0 +1,548 @@
+{
+  "search": {
+    "roman_words": 14612,
+    "urdu_words": 6321,
+    "roman_to_roman": {
+      "exact match": {
+        "queries": 11214,
+        "found": 0.0,
+        "wrong_per_query": 0.0,
+        "right_among_returned": null,
+        "f1": 0.0
+      },
+      "edit distance": {
+        "queries": 11214,
+        "found": 0.4815370548367867,
+        "wrong_per_query": 1.4381130729445337,
+        "right_among_returned": 0.5343996304529838,
+        "f1": 0.5065930345468314
+      },
+      "sound": {
+        "queries": 11214,
+        "found": 0.7805154282216177,
+        "wrong_per_query": 0.702247191011236,
+        "right_among_returned": 0.8050597816669555,
+        "f1": 0.7925976343638018
+      }
+    },
+    "roman_to_urdu": {
+      "letter table": {
+        "queries": 14612,
+        "found": 0.17165685737749795,
+        "wrong_per_query": 0.01108677799069258,
+        "right_among_returned": 0.9401993355481728,
+        "f1": 0.29031031940189106
+      },
+      "sound": {
+        "queries": 14612,
+        "found": 0.7815779268181404,
+        "wrong_per_query": 0.11449493566931289,
+        "right_among_returned": 0.8736786469344608,
+        "f1": 0.8250659824032502
+      }
+    },
+    "urdu_to_roman": {
+      "letter table": {
+        "queries": 6321,
+        "found": 0.15063699330429278,
+        "wrong_per_query": 0.025628856193640248,
+        "right_among_returned": 0.9401993355481728,
+        "f1": 0.2596701214794722
+      },
+      "sound": {
+        "queries": 6321,
+        "found": 0.7771859369675138,
+        "wrong_per_query": 0.2646733111849391,
+        "right_among_returned": 0.8736786469344608,
+        "f1": 0.8226123019991893
+      }
+    }
+  },
+  "sentences": {
+    "sentences": 4880,
+    "words": 85735,
+    "sentences_with_equal_word_count": 3570,
+    "words_compared_one_by_one": 51413,
+    "new_word_share": 0.010794935133137533,
+    "systems": {
+      "letter table": {
+        "word_error_rate": 0.5506502595206159,
+        "words_right": 0.4696672047925622,
+        "known_words_right": 0.4729836013999764,
+        "new_words_right": 0.16576576576576577
+      },
+      "letter table + word list": {
+        "word_error_rate": 0.49762640695165333,
+        "words_right": 0.5216773967673546,
+        "known_words_right": 0.5273703252192379,
+        "new_words_right": 0.0
+      },
+      "nearest spelling": {
+        "word_error_rate": 0.6103341692424331,
+        "words_right": 0.40717328302180383,
+        "known_words_right": 0.4114200322466475,
+        "new_words_right": 0.018018018018018018
+      },
+      "chunk model": {
+        "word_error_rate": 0.29739312999358486,
+        "words_right": 0.7271507206348589,
+        "known_words_right": 0.7327460773133037,
+        "new_words_right": 0.21441441441441442,
+        "confidence": {
+          "bands": [
+            {
+              "from": 0,
+              "to": 0.2,
+              "share": 0.004512477388987221,
+              "says": 0.15723988890180704,
+              "is_right": 0.1206896551724138
+            },
+            {
+              "from": 0.2,
+              "to": 0.4,
+              "share": 0.06581992881177912,
+              "says": 0.31745702244864016,
+              "is_right": 0.25325059101654845
+            },
+            {
+              "from": 0.4,
+              "to": 0.6,
+              "share": 0.24946997841012974,
+              "says": 0.5101817192184919,
+              "is_right": 0.523467955714954
+            },
+            {
+              "from": 0.6,
+              "to": 0.8,
+              "share": 0.18300818859043433,
+              "says": 0.7015630841898731,
+              "is_right": 0.736422574131151
+            },
+            {
+              "from": 0.8,
+              "to": 1.0,
+              "share": 0.4971894267986696,
+              "says": 0.9272431081133503,
+              "is_right": 0.8941788592441906
+            }
+          ],
+          "gap": 0.03052427903343482,
+          "sure": {
+            "at_least": 0.8,
+            "share": 0.4971894267986696,
+            "is_right": 0.8941788592441906,
+            "the_rest_is_right": 0.5619898649955515
+          }
+        }
+      },
+      "chunk model + word list": {
+        "word_error_rate": 0.15939814544818334,
+        "words_right": 0.8658704996790695,
+        "known_words_right": 0.8742380746391915,
+        "new_words_right": 0.0990990990990991,
+        "confidence": {
+          "bands": [
+            {
+              "from": 0,
+              "to": 0.2,
+              "share": 0.0025285433645187015,
+              "says": 0.14672105508844546,
+              "is_right": 0.046153846153846156
+            },
+            {
+              "from": 0.2,
+              "to": 0.4,
+              "share": 0.026549705327446365,
+              "says": 0.33272427504346336,
+              "is_right": 0.35604395604395606
+            },
+            {
+              "from": 0.4,
+              "to": 0.6,
+              "share": 0.061968762764281406,
+              "says": 0.5103013947268067,
+              "is_right": 0.4830508474576271
+            },
+            {
+              "from": 0.6,
+              "to": 0.8,
+              "share": 0.17705638651702876,
+              "says": 0.6900817440606196,
+              "is_right": 0.7990772272877074
+            },
+            {
+              "from": 0.8,
+              "to": 1.0,
+              "share": 0.7318966020267248,
+              "says": 0.9682897377400991,
+              "is_right": 0.9357676260331128
+            }
+          ],
+          "gap": 0.045663271362595896,
+          "sure": {
+            "at_least": 0.8,
+            "share": 0.7318966020267248,
+            "is_right": 0.9357676260331128,
+            "the_rest_is_right": 0.6750580383052814
+          }
+        }
+      }
+    }
+  },
+  "words": {
+    "overlap": {
+      "test_rows": 14843,
+      "test_words": 6321,
+      "words_shared_as_written": 0,
+      "words_shared_after_cleaning": 116,
+      "rows_with_a_training_word": 420,
+      "rows_with_a_training_spelling_of_another_word": 7
+    },
+    "test_rows_in_the_word_list": 0.7724179748029374,
+    "all_words": {
+      "letter table": {
+        "words": 14843,
+        "top1": 0.17186552583709494,
+        "top5": 0.17186552583709494,
+        "letter_error_rate": 0.31140111254594216
+      },
+      "letter table + word list": {
+        "words": 14843,
+        "top1": 0.23654247793572727,
+        "top5": 0.23654247793572727,
+        "letter_error_rate": 0.38016539187444126
+      },
+      "nearest spelling": {
+        "words": 14843,
+        "top1": 0.004379168631678232,
+        "top5": 0.004379168631678232,
+        "letter_error_rate": 0.40783003874043905
+      },
+      "chunk model": {
+        "words": 14843,
+        "top1": 0.42275820251970625,
+        "top5": 0.7263356464326619,
+        "letter_error_rate": 0.17500248336147808
+      },
+      "chunk model + word list": {
+        "words": 14843,
+        "top1": 0.564643266186081,
+        "top5": 0.8193087650744458,
+        "letter_error_rate": 0.14171302274759115
+      }
+    },
+    "new_words": {
+      "letter table": {
+        "words": 14423,
+        "top1": 0.1702835748457325,
+        "top5": 0.1702835748457325,
+        "letter_error_rate": 0.3115542804915203
+      },
+      "letter table + word list": {
+        "words": 14423,
+        "top1": 0.2349719198502392,
+        "top5": 0.2349719198502392,
+        "letter_error_rate": 0.3811820859144917
+      },
+      "nearest spelling": {
+        "words": 14423,
+        "top1": 0.0,
+        "top5": 0.0,
+        "letter_error_rate": 0.4080938356859957
+      },
+      "chunk model": {
+        "words": 14423,
+        "top1": 0.4218955834431117,
+        "top5": 0.7259238715939819,
+        "letter_error_rate": 0.17424088554889813
+      },
+      "chunk model + word list": {
+        "words": 14423,
+        "top1": 0.5608403244817306,
+        "top5": 0.816820356375234,
+        "letter_error_rate": 0.14207372803899665
+      }
+    },
+    "new_words_not_inside_a_training_word": {
+      "letter table": {
+        "words": 5458,
+        "top1": 0.06137779406375962,
+        "top5": 0.06137779406375962,
+        "letter_error_rate": 0.3559142186976432
+      },
+      "letter table + word list": {
+        "words": 5458,
+        "top1": 0.11542689629901062,
+        "top5": 0.11542689629901062,
+        "letter_error_rate": 0.46361554786105214
+      },
+      "nearest spelling": {
+        "words": 5458,
+        "top1": 0.0,
+        "top5": 0.0,
+        "letter_error_rate": 0.4053948397185301
+      },
+      "chunk model": {
+        "words": 5458,
+        "top1": 0.3585562477097838,
+        "top5": 0.6286185415903262,
+        "letter_error_rate": 0.17678431810566292
+      },
+      "chunk model + word list": {
+        "words": 5458,
+        "top1": 0.47691462074019786,
+        "top5": 0.7088677171124954,
+        "letter_error_rate": 0.15768457500279237
+      }
+    },
+    "by_source": {
+      "AK-NEF": {
+        "letter table": {
+          "words": 813,
+          "top1": 0.06150061500615006,
+          "top5": 0.06150061500615006,
+          "letter_error_rate": 0.39774520856820744
+        },
+        "letter table + word list": {
+          "words": 813,
+          "top1": 0.11070110701107011,
+          "top5": 0.11070110701107011,
+          "letter_error_rate": 0.45907553551296504
+        },
+        "nearest spelling": {
+          "words": 813,
+          "top1": 0.0,
+          "top5": 0.0,
+          "letter_error_rate": 0.4248027057497181
+        },
+        "chunk model": {
+          "words": 813,
+          "top1": 0.36162361623616235,
+          "top5": 0.6666666666666666,
+          "letter_error_rate": 0.2072153325817362
+        },
+        "chunk model + word list": {
+          "words": 813,
+          "top1": 0.4108241082410824,
+          "top5": 0.6974169741697417,
+          "letter_error_rate": 0.20338218714768883
+        }
+      },
+      "AK-NEI": {
+        "letter table": {
+          "words": 1171,
+          "top1": 0.17421007685738685,
+          "top5": 0.17421007685738685,
+          "letter_error_rate": 0.3146229130685089
+        },
+        "letter table + word list": {
+          "words": 1171,
+          "top1": 0.1537147736976943,
+          "top5": 0.1537147736976943,
+          "letter_error_rate": 0.4209844559585492
+        },
+        "nearest spelling": {
+          "words": 1171,
+          "top1": 0.0,
+          "top5": 0.0,
+          "letter_error_rate": 0.38529073114565343
+        },
+        "chunk model": {
+          "words": 1171,
+          "top1": 0.38684884713919726,
+          "top5": 0.6942783945345858,
+          "letter_error_rate": 0.18998272884283246
+        },
+        "chunk model + word list": {
+          "words": 1171,
+          "top1": 0.4406490179333903,
+          "top5": 0.7122117847993168,
+          "letter_error_rate": 0.18537708693149108
+        }
+      },
+      "AK-Uni": {
+        "letter table": {
+          "words": 2420,
+          "top1": 0.09669421487603305,
+          "top5": 0.09669421487603305,
+          "letter_error_rate": 0.3162883220219986
+        },
+        "letter table + word list": {
+          "words": 2420,
+          "top1": 0.10661157024793388,
+          "top5": 0.10661157024793388,
+          "letter_error_rate": 0.4782354317809501
+        },
+        "nearest spelling": {
+          "words": 2420,
+          "top1": 0.0,
+          "top5": 0.0,
+          "letter_error_rate": 0.38275216475544116
+        },
+        "chunk model": {
+          "words": 2420,
+          "top1": 0.5454545454545454,
+          "top5": 0.7884297520661157,
+          "letter_error_rate": 0.11122162415164989
+        },
+        "chunk model + word list": {
+          "words": 2420,
+          "top1": 0.5578512396694215,
+          "top5": 0.7855371900826447,
+          "letter_error_rate": 0.1148490521881582
+        }
+      },
+      "Dakshina": {
+        "letter table": {
+          "words": 10019,
+          "top1": 0.19642678910070865,
+          "top5": 0.19642678910070865,
+          "letter_error_rate": 0.3019224269895231
+        },
+        "letter table + word list": {
+          "words": 10019,
+          "top1": 0.2855574408623615,
+          "top5": 0.2855574408623615,
+          "letter_error_rate": 0.33583825371264986
+        },
+        "nearest spelling": {
+          "words": 10019,
+          "top1": 0.0,
+          "top5": 0.0,
+          "letter_error_rate": 0.41838134430727025
+        },
+        "chunk model": {
+          "words": 10019,
+          "top1": 0.40103802774728015,
+          "top5": 0.7193332667930932,
+          "letter_error_rate": 0.19057275203276278
+        },
+        "chunk model + word list": {
+          "words": 10019,
+          "top1": 0.5877832118973949,
+          "top5": 0.8462920451142829,
+          "letter_error_rate": 0.1399375757937218
+        }
+      }
+    },
+    "confidence": {
+      "chunk model": {
+        "bands": [
+          {
+            "from": 0,
+            "to": 0.2,
+            "share": 0.022325452402412814,
+            "says": 0.1666369603242286,
+            "is_right": 0.09937888198757763
+          },
+          {
+            "from": 0.2,
+            "to": 0.4,
+            "share": 0.17971295846911184,
+            "says": 0.3137553496646144,
+            "is_right": 0.19830246913580246
+          },
+          {
+            "from": 0.4,
+            "to": 0.6,
+            "share": 0.24994799972266518,
+            "says": 0.5003936939052371,
+            "is_right": 0.3056865464632455
+          },
+          {
+            "from": 0.6,
+            "to": 0.8,
+            "share": 0.22367052624280662,
+            "says": 0.6997908132093195,
+            "is_right": 0.41599504029758216
+          },
+          {
+            "from": 0.8,
+            "to": 1.0,
+            "share": 0.32434306316300354,
+            "says": 0.9229130002223748,
+            "is_right": 0.6616075245831552
+          }
+        ],
+        "gap": 0.2191459760477706,
+        "sure": {
+          "at_least": 0.8,
+          "share": 0.32434306316300354,
+          "is_right": 0.6616075245831552,
+          "the_rest_is_right": 0.3068240123140072
+        }
+      },
+      "chunk model + word list": {
+        "bands": [
+          {
+            "from": 0,
+            "to": 0.2,
+            "share": 0.02461346460514456,
+            "says": 0.15516889780961302,
+            "is_right": 0.09859154929577464
+          },
+          {
+            "from": 0.2,
+            "to": 0.4,
+            "share": 0.12674200929071622,
+            "says": 0.3120002416047587,
+            "is_right": 0.237417943107221
+          },
+          {
+            "from": 0.4,
+            "to": 0.6,
+            "share": 0.19912639534077514,
+            "says": 0.5035353085942775,
+            "is_right": 0.3934540389972145
+          },
+          {
+            "from": 0.6,
+            "to": 0.8,
+            "share": 0.18706233099909866,
+            "says": 0.7011369014916844,
+            "is_right": 0.5322461082283173
+          },
+          {
+            "from": 0.8,
+            "to": 1.0,
+            "share": 0.46245579976426543,
+            "says": 0.9380637115432927,
+            "is_right": 0.7577211394302849
+          }
+        ],
+        "gap": 0.1477589352337935,
+        "sure": {
+          "at_least": 0.8,
+          "share": 0.46245579976426543,
+          "is_right": 0.7577211394302849,
+          "the_rest_is_right": 0.3914613697923385
+        }
+      }
+    },
+    "errors": {
+      "another consonant": 0.23458863036699448,
+      "more than one of these": 0.19609018949388343,
+      "vowel letter left out": 0.15915087550971457,
+      "vowel letter added": 0.15303430079155672,
+      "another letter with the same sound": 0.10602062844806909,
+      "another vowel letter": 0.07735668025905493,
+      "hard or soft t, d or r": 0.04461501559126889,
+      "final a written with the other letter": 0.022667306308467257,
+      "final nasal n left out or added": 0.0064763732309906456
+    },
+    "top1_as_written": {
+      "chunk model": {
+        "AK-NEF": 0.3590686274509804,
+        "AK-NEI": 0.3850085178875639,
+        "AK-Uni": 0.5408288879770209,
+        "Dakshina": 0.376614678021242
+      },
+      "chunk model + word list": {
+        "AK-NEF": 0.40808823529411764,
+        "AK-NEI": 0.43781942078364566,
+        "AK-Uni": 0.5535494460402134,
+        "Dakshina": 0.5463592000765477
+      }
+    }
+  }
+}

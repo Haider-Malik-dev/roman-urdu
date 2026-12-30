@@ -28,12 +28,17 @@ def _percent(value: float | None) -> str:
     return "none" if value is None else f"{value:.1%}"
 
 
-def _read_all(words: Sequence[str], train: Sequence[data.Pair], reader: Reader) -> dict:
+def _read_all(words: Sequence[str], pairs: Sequence[data.Pair], reader: Reader) -> dict:
     """What every system makes of every word. The simple ones give one answer and no chance."""
-    nearest = NearestSpelling([(pair.roman, pair.urdu) for pair in train])
+    nearest = NearestSpelling([(pair.roman, pair.urdu) for pair in pairs])
+    # The list is sorted by count, so among equally close words the most common one wins.
+    listed = NearestSpelling([(word, word) for word in reader.counts])
     letters = dict(zip(words, reader.model.read(words, CANDIDATES), strict=True))
     return {
         "letter table": {word: [Guess(letter_table(word), 1.0)] for word in words},
+        "letter table + word list": {
+            word: [Guess(listed.read(letter_table(word)), 1.0)] for word in words
+        },
         "nearest spelling": {word: [Guess(nearest.read(word), 1.0)] for word in words},
         MODEL: letters,
         WITH_LIST: {word: reader.rank(guesses) for word, guesses in letters.items()},
@@ -43,8 +48,8 @@ def _read_all(words: Sequence[str], train: Sequence[data.Pair], reader: Reader) 
 def test_words(folder: Path, reader: Reader) -> tuple[dict, str]:
     train, test = data.load_pairs(folder, "train"), data.load_pairs(folder, "test")
     raw_train = {pair.urdu for pair in data.raw_pairs(folder, "train")}
-    raw_test = {pair.urdu for pair in data.raw_pairs(folder, "test")}
-    shared = len(raw_train & raw_test)
+    raw_test = list(data.raw_pairs(folder, "test"))
+    shared = len(raw_train & {pair.urdu for pair in raw_test})
     del raw_train
     answers = _read_all(sorted({pair.roman for pair in test}), train, reader)
     systems = {name: [found[pair.roman] for pair in test] for name, found in answers.items()}
@@ -52,6 +57,7 @@ def test_words(folder: Path, reader: Reader) -> tuple[dict, str]:
         "overlap": ev.overlap(train, test, shared),
         "test_rows_in_the_word_list": sum(p.urdu in reader.counts for p in test) / len(test),
         **ev.evaluate_words(train, test, systems, MODEL),
+        "top1_as_written": {n: ev.as_written(raw_test, answers[n]) for n in (MODEL, WITH_LIST)},
     }
     rows = [["", "all rows", "", "new words", "", ""]]
     rows.append(["", "top 1", "top 5", "top 1", "top 5", "letter errors"])
@@ -67,11 +73,15 @@ def test_words(folder: Path, reader: Reader) -> tuple[dict, str]:
 
 def test_sentences(folder: Path, reader: Reader) -> tuple[dict, str]:
     sentences = data.load_sentences(folder, "test")
-    train = data.load_pairs(folder, "train")
+    pairs = {split: data.load_pairs(folder, split) for split in data.SPLITS}
+    # The makers of the pairs took every validation and test spelling out of training, and with
+    # them "hai", "ke" and "aur". A lookup without those would lose before it starts, so it gets
+    # all pairs here. The model does not.
+    everything = [pair for split in data.SPLITS for pair in pairs[split]]
     result = ev.evaluate_sentences(
         sentences,
-        _read_all(ev.roman_words(sentences), train, reader),
-        {pair.urdu for pair in train} | set(reader.counts),
+        _read_all(ev.roman_words(sentences), everything, reader),
+        {pair.urdu for pair in pairs["train"]} | set(reader.counts),
     )
     rows = [["", "word error rate", "known words right", "new words right"]]
     for name, scores in result["systems"].items():

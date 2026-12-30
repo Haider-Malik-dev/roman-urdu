@@ -24,6 +24,7 @@ LETTERS = [
     {"mined_weight": 1.0},
     {"mined_share": 0.0},
 ]
+LETTERS_SHOWN = ("order", "discount", "mined_share", "mined_weight")
 LIST_WEIGHTS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2)
 UNLISTED = (0.05, 0.3, 1.0)
 SENTENCES = 1500
@@ -59,7 +60,8 @@ def tune_letters(folder: Path) -> list[dict]:
         own = np.where(typed[rows], 1, settings.mined_weight)
         model = Transliterator.count(chunks[rows], own, settings)
         guesses = model.read([pair.roman for pair in words])
-        tried.append({**asdict(settings), **ev.word_scores(truth, guesses)})
+        shown = {key: asdict(settings)[key] for key in LETTERS_SHOWN}
+        tried.append(shown | ev.word_scores(truth, guesses))
     return tried
 
 
@@ -84,7 +86,10 @@ def tune_list(folder: Path, reader: Reader) -> list[dict]:
             {"reader": ranked},
             set(reader.counts),
         )["systems"]["reader"]
-        found = {"word_error_rate": scores["word_error_rate"], "gap": scores["confidence"]["gap"]}
+        found = {
+            "word_error_rate": scores["word_error_rate"],
+            "gap": scores.get("confidence", {}).get("gap"),
+        }
         return change | found, ranked
 
     tried = []

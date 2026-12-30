@@ -18,6 +18,7 @@ SURE = 0.8
 VOWELS = "اآوؤیےئء"
 _NO_VOWELS = str.maketrans("", "", VOWELS)
 _CONSONANTS_ALIKE = {k: v for k, v in SOUND_ALIKE.items() if chr(k) not in VOWELS}
+_HARD_AND_SOFT = str.maketrans("ٹڈڑ", "تدر")
 
 Readings = list[list[Guess]]
 
@@ -53,17 +54,28 @@ def word_scores(truth: Sequence[str], guesses: Readings) -> dict:
 
 def error_kind(guess: str, truth: str) -> str:
     """What went wrong, from the smallest slip to the largest."""
-    if guess.translate(_CONSONANTS_ALIKE) == truth.translate(_CONSONANTS_ALIKE):
+
+    def same(*foldings: dict) -> bool:
+        left, right = guess, truth
+        for folding in foldings:
+            left, right = left.translate(folding), right.translate(folding)
+        return left == right
+
+    if same(_CONSONANTS_ALIKE):
         return "another letter with the same sound"
-    if guess.translate(_NO_VOWELS) == truth.translate(_NO_VOWELS):
+    if guess[:-1] == truth[:-1] and {guess[-1:], truth[-1:]} == {"ا", "ہ"}:
+        return "final a written with the other letter"
+    if guess.removesuffix("ں") == truth.removesuffix("ں"):
+        return "final nasal n left out or added"
+    if same(_HARD_AND_SOFT):
+        return "hard or soft t, d or r"
+    if same(_NO_VOWELS):
         gap = len(guess) - len(truth)
         if gap < 0:
             return "vowel letter left out"
         return "vowel letter added" if gap > 0 else "another vowel letter"
-    if guess.translate(_CONSONANTS_ALIKE).translate(_NO_VOWELS) == truth.translate(
-        _CONSONANTS_ALIKE
-    ).translate(_NO_VOWELS):
-        return "same-sound letter and a vowel"
+    if same(_CONSONANTS_ALIKE, _HARD_AND_SOFT, _NO_VOWELS):
+        return "more than one of these"
     return "another consonant"
 
 
@@ -74,6 +86,23 @@ def errors(truth: Sequence[str], guesses: Readings) -> dict[str, float]:
         if not found or found[0].urdu != word
     )
     return {kind: count / kinds.total() for kind, count in kinds.most_common()}
+
+
+def has_chances(guesses: Readings) -> bool:
+    """The simple systems give one answer and always say 100%."""
+    return any(found and found[0].chance < 1 for found in guesses)
+
+
+def as_written(rows: Sequence[Pair], found: Mapping[str, list[Guess]]) -> dict[str, float]:
+    """First answers against the untouched file, by source.
+
+    Here an Arabic form of a letter or a vowel mark in the test word counts as an error.
+    """
+    right: dict[str, list[bool]] = {}
+    for row in rows:
+        guesses = found.get(clean.roman(row.roman))
+        right.setdefault(row.source, []).append(bool(guesses) and guesses[0].urdu == row.urdu)
+    return {source: float(np.mean(hits)) for source, hits in sorted(right.items())}
 
 
 def confidence(truth: Sequence[str], guesses: Readings) -> dict:
@@ -134,7 +163,9 @@ def evaluate_words(
             source: scores([row for row in new if test[row].source == source])
             for source in sorted({test[row].source for row in new})
         },
-        "confidence": confidence(truth, guesses),
+        "confidence": {
+            name: confidence(*part(new, name)) for name in systems if has_chances(systems[name])
+        },
         "errors": errors(truth, guesses),
     }
 
@@ -176,10 +207,12 @@ def evaluate_sentences(
         right = np.array([bool(g) and g[0].urdu == w for g, w in zip(guesses, wanted, strict=True)])
         report["systems"][name] = {
             "word_error_rate": errors_ / total,
+            "words_right": float(right.mean()),
             "known_words_right": float(right[~new].mean()),
             "new_words_right": float(right[new].mean()) if new.any() else None,
-            "confidence": confidence(wanted, guesses),
         }
+        if has_chances(guesses):
+            report["systems"][name]["confidence"] = confidence(wanted, guesses)
     return report
 
 
@@ -205,12 +238,12 @@ def search_scores(wanted: Sequence[set[str]], found: Sequence[set[str]]) -> dict
     hits = [len(w & f) for w, f in zip(wanted, found, strict=True)]
     returned = sum(len(f) for f in found)
     recall = float(np.mean([h / len(w) for h, w in zip(hits, wanted, strict=True)]))
-    precision = sum(hits) / returned if returned else 1.0
+    precision = sum(hits) / returned if returned else 0.0
     return {
         "queries": len(wanted),
         "found": recall,
         "wrong_per_query": (returned - sum(hits)) / len(wanted),
-        "right_among_returned": precision,
+        "right_among_returned": precision if returned else None,
         "f1": 2 * recall * precision / (recall + precision) if recall + precision else 0.0,
     }
 

@@ -22,10 +22,14 @@ def test_word_scores_count_first_five_and_letters():
 
 def test_error_kinds():
     assert ev.error_kind("زہن", "ذہن") == "another letter with the same sound"
+    assert ev.error_kind("کتہ", "کتا") == "final a written with the other letter"
+    assert ev.error_kind("انسانو", "انسانوں") == "final nasal n left out or added"
+    assert ev.error_kind("", "دن") == "another consonant"
+    assert ev.error_kind("تماتر", "ٹماٹر") == "hard or soft t, d or r"
     assert ev.error_kind("کتب", "کتاب") == "vowel letter left out"
     assert ev.error_kind("کیتاب", "کتاب") == "vowel letter added"
     assert ev.error_kind("کتیب", "کتاب") == "another vowel letter"
-    assert ev.error_kind("سبون", "صابون") == "same-sound letter and a vowel"
+    assert ev.error_kind("سبون", "صابون") == "more than one of these"
     assert ev.error_kind("بات", "رات") == "another consonant"
 
 
@@ -46,6 +50,16 @@ def test_a_word_seen_under_another_spelling_is_not_new():
     assert report["errors"] == {"another letter with the same sound": 1.0}
     shared = ev.overlap(train, test, 0)
     assert shared["words_shared_after_cleaning"] == shared["rows_with_a_training_word"] == 1
+
+
+def test_as_written_does_not_forgive_an_arabic_letter():
+    rows = [
+        Pair("Kitaab", "كتاب", "AK-Uni"),
+        Pair("din", "دن", "Dakshina"),
+        Pair("1", "۱", "AK-Uni"),
+    ]
+    found = {"kitaab": only("کتاب"), "din": only("دن")}
+    assert ev.as_written(rows, found) == {"AK-Uni": 0.0, "Dakshina": 1.0}
 
 
 def test_confidence_compares_what_it_says_with_what_is_right():
@@ -79,6 +93,7 @@ def test_a_lower_limit_finds_more_and_more_wrong_words():
     found = [{"rat": 0.9, "raath": 0.4, "baat": 0.5}, {"dinn": 0.8}]
     strict = ev.search_scores(wanted, ev.at_least(found, 0.8))
     assert (strict["found"], strict["wrong_per_query"]) == (0.75, 0)
+    assert ev.search_scores(wanted, [set(), set()])["right_among_returned"] is None
     loose = ev.search_scores(wanted, ev.at_least(found, 0.1))
     assert (loose["found"], loose["wrong_per_query"]) == (1, 0.5)
 

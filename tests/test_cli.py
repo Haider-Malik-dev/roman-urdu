@@ -30,6 +30,8 @@ def test_read_lists_alternatives_from_stdin(saved):
     first, second = result.output.splitlines()
     assert first.startswith("kitab   کتاب ")
     assert second.count("%") == 3
+    assert " 0%" not in result.output
+    assert " 100%" not in result.output
 
 
 def test_read_json(saved):

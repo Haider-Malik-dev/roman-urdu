@@ -1,0 +1,620 @@
+{
+  "letters": [
+    {
+      "order": 5,
+      "discount": 0.75,
+      "mined_share": 0.3,
+      "mined_weight": 0.3,
+      "words": 2500,
+      "top1": 0.398,
+      "top5": 0.7048,
+      "letter_error_rate": 0.196572984226119
+    },
+    {
+      "order": 4,
+      "discount": 0.75,
+      "mined_share": 0.3,
+      "mined_weight": 0.3,
+      "words": 2500,
+      "top1": 0.3888,
+      "top5": 0.7044,
+      "letter_error_rate": 0.19897509808631597
+    },
+    {
+      "order": 6,
+      "discount": 0.75,
+      "mined_share": 0.3,
+      "mined_weight": 0.3,
+      "words": 2500,
+      "top1": 0.3964,
+      "top5": 0.7036,
+      "letter_error_rate": 0.19833453439026344
+    },
+    {
+      "order": 5,
+      "discount": 0.9,
+      "mined_share": 0.3,
+      "mined_weight": 0.3,
+      "words": 2500,
+      "top1": 0.3944,
+      "top5": 0.7056,
+      "letter_error_rate": 0.19793418208023061
+    },
+    {
+      "order": 5,
+      "discount": 0.75,
+      "mined_share": 0.3,
+      "mined_weight": 1.0,
+      "words": 2500,
+      "top1": 0.3984,
+      "top5": 0.7004,
+      "letter_error_rate": 0.196572984226119
+    },
+    {
+      "order": 5,
+      "discount": 0.75,
+      "mined_share": 0.0,
+      "mined_weight": 0.3,
+      "words": 2500,
+      "top1": 0.3492,
+      "top5": 0.6744,
+      "letter_error_rate": 0.21627031787973416
+    }
+  ],
+  "list": [
+    {
+      "unlisted": 0.05,
+      "list_weight": 0.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.29414374445430347,
+      "gap": 0.027274223989089564,
+      "validation_words_top1": 0.398
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 0.2,
+      "sharpness": 1.0,
+      "word_error_rate": 0.24159070742921673,
+      "gap": 0.046067573712575076,
+      "validation_words_top1": 0.482
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 0.4,
+      "sharpness": 1.0,
+      "word_error_rate": 0.1953295152052916,
+      "gap": 0.04806012107881705,
+      "validation_words_top1": 0.54
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 0.6,
+      "sharpness": 1.0,
+      "word_error_rate": 0.18121319674114705,
+      "gap": 0.04047322401558025,
+      "validation_words_top1": 0.5692
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 0.8,
+      "sharpness": 1.0,
+      "word_error_rate": 0.1592724046140195,
+      "gap": 0.054178942956828575,
+      "validation_words_top1": 0.5848
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.056495780460699,
+      "validation_words_top1": 0.5896
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.2,
+      "sharpness": 1.0,
+      "word_error_rate": 0.1578204404291361,
+      "gap": 0.05685970651120849,
+      "validation_words_top1": 0.5896
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 0.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.29414374445430347,
+      "gap": 0.027274223989089564,
+      "validation_words_top1": 0.398
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 0.2,
+      "sharpness": 1.0,
+      "word_error_rate": 0.24497862386061145,
+      "gap": 0.04159697988654623,
+      "validation_words_top1": 0.4576
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 0.4,
+      "sharpness": 1.0,
+      "word_error_rate": 0.19875776397515527,
+      "gap": 0.04549996119989487,
+      "validation_words_top1": 0.5096
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 0.6,
+      "sharpness": 1.0,
+      "word_error_rate": 0.18456078083407276,
+      "gap": 0.039429176642482314,
+      "validation_words_top1": 0.54
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 0.8,
+      "sharpness": 1.0,
+      "word_error_rate": 0.16120835686053078,
+      "gap": 0.054622707731527706,
+      "validation_words_top1": 0.5536
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 1.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.1570137936597564,
+      "gap": 0.055042726007765885,
+      "validation_words_top1": 0.564
+    },
+    {
+      "unlisted": 0.3,
+      "list_weight": 1.2,
+      "sharpness": 1.0,
+      "word_error_rate": 0.15890941356779867,
+      "gap": 0.05572680928888545,
+      "validation_words_top1": 0.5696
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 0.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.29414374445430347,
+      "gap": 0.027274223989089564,
+      "validation_words_top1": 0.398
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 0.2,
+      "sharpness": 1.0,
+      "word_error_rate": 0.24913285472291682,
+      "gap": 0.044125023257024235,
+      "validation_words_top1": 0.4416
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 0.4,
+      "sharpness": 1.0,
+      "word_error_rate": 0.20246833911430184,
+      "gap": 0.044558753253197386,
+      "validation_words_top1": 0.48
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 0.6,
+      "sharpness": 1.0,
+      "word_error_rate": 0.18714205049608776,
+      "gap": 0.037977071143176167,
+      "validation_words_top1": 0.5124
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 0.8,
+      "sharpness": 1.0,
+      "word_error_rate": 0.16391062353795274,
+      "gap": 0.052306209671185815,
+      "validation_words_top1": 0.528
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 1.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.1590304105832056,
+      "gap": 0.054033206924137225,
+      "validation_words_top1": 0.536
+    },
+    {
+      "unlisted": 1.0,
+      "list_weight": 1.2,
+      "sharpness": 1.0,
+      "word_error_rate": 0.16011938372186818,
+      "gap": 0.053861030622502915,
+      "validation_words_top1": 0.5444
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 0.6,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.036618301019478446
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 0.7,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.03610552134175343
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 0.8,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.04082789126995469
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 0.9,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.049636141442721035
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 1.0,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.056495780460699
+    },
+    {
+      "unlisted": 0.05,
+      "list_weight": 1.0,
+      "sharpness": 1.2,
+      "word_error_rate": 0.15531983544405906,
+      "gap": 0.063525124824368
+    }
+  ],
+  "search": [
+    {
+      "method": "sound",
+      "limit": 0.05,
+      "queries": 2000,
+      "found": 0.8526173325857149,
+      "wrong_per_query": 1.259,
+      "right_among_returned": 0.7341357829162707,
+      "f1": 0.7889530978330861
+    },
+    {
+      "method": "sound",
+      "limit": 0.1,
+      "queries": 2000,
+      "found": 0.8086629884821062,
+      "wrong_per_query": 0.808,
+      "right_among_returned": 0.8023483365949119,
+      "f1": 0.8054932868252425
+    },
+    {
+      "method": "sound",
+      "limit": 0.15,
+      "queries": 2000,
+      "found": 0.7730186963363432,
+      "wrong_per_query": 0.585,
+      "right_among_returned": 0.84195596379846,
+      "f1": 0.8060159921689027
+    },
+    {
+      "method": "sound",
+      "limit": 0.2,
+      "queries": 2000,
+      "found": 0.7382693318119788,
+      "wrong_per_query": 0.4595,
+      "right_among_returned": 0.8657610283377154,
+      "f1": 0.7969485263858566
+    },
+    {
+      "method": "sound",
+      "limit": 0.25,
+      "queries": 2000,
+      "found": 0.7056631044608987,
+      "wrong_per_query": 0.374,
+      "right_among_returned": 0.8827218563813107,
+      "f1": 0.7843240283756411
+    },
+    {
+      "method": "sound",
+      "limit": 0.3,
+      "queries": 2000,
+      "found": 0.6715454004329003,
+      "wrong_per_query": 0.307,
+      "right_among_returned": 0.8971179624664879,
+      "f1": 0.768113102643739
+    },
+    {
+      "method": "sound",
+      "limit": 0.35,
+      "queries": 2000,
+      "found": 0.6380196886446886,
+      "wrong_per_query": 0.2495,
+      "right_among_returned": 0.9104450825556353,
+      "f1": 0.7502681351283851
+    },
+    {
+      "method": "sound",
+      "limit": 0.4,
+      "queries": 2000,
+      "found": 0.6038002530149588,
+      "wrong_per_query": 0.2065,
+      "right_among_returned": 0.9205463639861485,
+      "f1": 0.7292647502709458
+    },
+    {
+      "method": "sound",
+      "limit": 0.45,
+      "queries": 2000,
+      "found": 0.5711582196398372,
+      "wrong_per_query": 0.176,
+      "right_among_returned": 0.9276315789473685,
+      "f1": 0.7070029454599903
+    },
+    {
+      "method": "sound",
+      "limit": 0.5,
+      "queries": 2000,
+      "found": 0.5369345558036734,
+      "wrong_per_query": 0.147,
+      "right_among_returned": 0.9349988945390227,
+      "f1": 0.6821411878361108
+    },
+    {
+      "method": "sound",
+      "limit": 0.55,
+      "queries": 2000,
+      "found": 0.5067331946648123,
+      "wrong_per_query": 0.122,
+      "right_among_returned": 0.9419324131366016,
+      "f1": 0.6589628666500053
+    },
+    {
+      "method": "sound",
+      "limit": 0.6,
+      "queries": 2000,
+      "found": 0.4729695948659184,
+      "wrong_per_query": 0.104,
+      "right_among_returned": 0.9464331702292043,
+      "f1": 0.6307358617284008
+    },
+    {
+      "method": "sound",
+      "limit": 0.65,
+      "queries": 2000,
+      "found": 0.43078994126788245,
+      "wrong_per_query": 0.0845,
+      "right_among_returned": 0.9518655653659926,
+      "f1": 0.5931399528393407
+    },
+    {
+      "method": "sound",
+      "limit": 0.7,
+      "queries": 2000,
+      "found": 0.3871846207713855,
+      "wrong_per_query": 0.067,
+      "right_among_returned": 0.9571611253196931,
+      "f1": 0.5513433852884898
+    },
+    {
+      "method": "sound",
+      "limit": 0.75,
+      "queries": 2000,
+      "found": 0.34390217543894014,
+      "wrong_per_query": 0.05,
+      "right_among_returned": 0.963302752293578,
+      "f1": 0.5068553600003981
+    },
+    {
+      "method": "sound",
+      "limit": 0.8,
+      "queries": 2000,
+      "found": 0.2976655190397838,
+      "wrong_per_query": 0.033,
+      "right_among_returned": 0.9717707442258341,
+      "f1": 0.45573401570163635
+    },
+    {
+      "method": "sound",
+      "limit": 0.85,
+      "queries": 2000,
+      "found": 0.2480090616083263,
+      "wrong_per_query": 0.027,
+      "right_among_returned": 0.9720496894409938,
+      "f1": 0.395189381015604
+    },
+    {
+      "method": "sound",
+      "limit": 0.9,
+      "queries": 2000,
+      "found": 0.1902969603109309,
+      "wrong_per_query": 0.0195,
+      "right_among_returned": 0.9731958762886598,
+      "f1": 0.31834526387995105
+    },
+    {
+      "method": "sound",
+      "limit": 0.95,
+      "queries": 2000,
+      "found": 0.11513117062675886,
+      "wrong_per_query": 0.007,
+      "right_among_returned": 0.9836257309941521,
+      "f1": 0.20613473590180886
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.05,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.1,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.15,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.2,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.25,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.3,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.35,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.4,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.45,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.5,
+      "queries": 2000,
+      "found": 0.9210043258212377,
+      "wrong_per_query": 130.394,
+      "right_among_returned": 0.027726721968496598,
+      "f1": 0.05383281370061731
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.55,
+      "queries": 2000,
+      "found": 0.8446621004812183,
+      "wrong_per_query": 39.873,
+      "right_among_returned": 0.07767574194443802,
+      "f1": 0.14226838004321496
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.6,
+      "queries": 2000,
+      "found": 0.7851595722904546,
+      "wrong_per_query": 17.9995,
+      "right_among_returned": 0.1461540286046346,
+      "f1": 0.2464352168323345
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.65,
+      "queries": 2000,
+      "found": 0.6811258801655861,
+      "wrong_per_query": 7.324,
+      "right_among_returned": 0.26310494013482244,
+      "f1": 0.37958427128703465
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.7,
+      "queries": 2000,
+      "found": 0.5627523611192727,
+      "wrong_per_query": 2.7205,
+      "right_among_returned": 0.43907216494845364,
+      "f1": 0.4932777968539954
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.75,
+      "queries": 2000,
+      "found": 0.4693721283618343,
+      "wrong_per_query": 1.348,
+      "right_among_returned": 0.5640362225097024,
+      "f1": 0.5123683817907494
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.8,
+      "queries": 2000,
+      "found": 0.34640618703192233,
+      "wrong_per_query": 0.648,
+      "right_among_returned": 0.6609105180533752,
+      "f1": 0.45456109557673957
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.85,
+      "queries": 2000,
+      "found": 0.16781374475198005,
+      "wrong_per_query": 0.128,
+      "right_among_returned": 0.8271438217420661,
+      "f1": 0.2790191398093779
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.9,
+      "queries": 2000,
+      "found": 0.01773060966810967,
+      "wrong_per_query": 0.0095,
+      "right_among_returned": 0.8789808917197452,
+      "f1": 0.034760047289878235
+    },
+    {
+      "method": "edit distance",
+      "limit": 0.95,
+      "queries": 2000,
+      "found": 0.0,
+      "wrong_per_query": 0.0,
+      "right_among_returned": 1.0,
+      "f1": 0.0
+    }
+  ]
+}

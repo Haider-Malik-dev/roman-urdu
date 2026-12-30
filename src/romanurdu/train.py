@@ -11,10 +11,10 @@ from romanurdu import data
 from romanurdu.model import Settings, Transliterator
 from romanurdu.reader import Reader
 
-# People typed these. The other training pairs were matched by a program on web text, and many are
-# two words stuck together.
+# People typed these. Nearly all other training pairs were matched by a program on web text, and
+# many of those are two words stuck together.
 TYPED = {"Dakshina", "AK-Uni", "AK-NEI", "AK-NEF"}
-RARE = 3  # Wikipedia words seen less often are mostly typing errors
+RARE = 3  # a word seen once or twice in Wikipedia is left out of the list
 
 
 def select(pairs: Sequence[data.Pair], settings: Settings) -> tuple[list, np.ndarray]:
