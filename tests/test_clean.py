@@ -33,3 +33,9 @@ def test_tokens_skip_links_and_numbers_and_keep_places():
     assert [t.word for t in found] == ["kal", "baje", "par", "خبر"]
     assert [t.is_urdu for t in found] == [False, False, False, True]
     assert all(message[t.start : t.start + len(t.text)] == t.text for t in found)
+
+
+def test_a_word_with_short_vowels_stays_one_word():
+    found = [(token.text, token.word) for token in tokens("اُس نے دُکان، café")]
+    assert found == [("اُس", "اس"), ("نے", "نے"), ("دُکان", "دکان"), ("café", "cafe")]
+    assert [token.word for token in tokens("cafe\u0301s")] == ["cafes"]

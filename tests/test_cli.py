@@ -49,6 +49,13 @@ def test_read_lists_only_the_words_it_reads(saved):
     assert [word["word"] for word in json.loads(result.output)["words"]] == ["kitab"]
 
 
+def test_find_reads_past_short_vowels(saved, tmp_path):
+    messages = tmp_path / "messages.txt"
+    messages.write_text("یہ خَبَر ہے\n", encoding="utf-8")
+    result = runner.invoke(app, ["find", "khabar", str(messages), "--model", saved])
+    assert "1: یہ خَبَر ہے  [خَبَر " in result.output
+
+
 def test_find_reaches_a_word_behind_a_number(saved, tmp_path):
     messages = tmp_path / "messages.txt"
     messages.write_text("5kg cheeni\n", encoding="utf-8")

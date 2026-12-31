@@ -37,7 +37,9 @@ AS_IS = re.compile(
     r"|\brs\.?(?=\s*\d)|(?<=\d)\s?rs\b\.?(?!\w)",
     re.IGNORECASE,
 )
-_WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
+# A short vowel is a mark on a letter, as in "اُس". Python does not count marks as part of a word.
+_LETTER = r"[^\W\d_][\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]*"
+_WORD = re.compile(rf"(?:{_LETTER})+(?:['’](?:{_LETTER})+)*")
 
 
 class Token(NamedTuple):
