@@ -65,212 +65,128 @@
     {
       "unlisted": 0.05,
       "list_weight": 0.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.29414374445430347,
-      "gap": 0.027274223989089564,
+      "word_error_rate": 0.29410341211583446,
       "validation_words_top1": 0.398
     },
     {
       "unlisted": 0.05,
       "list_weight": 0.2,
-      "sharpness": 1.0,
-      "word_error_rate": 0.24159070742921673,
-      "gap": 0.046067573712575076,
+      "word_error_rate": 0.24155037509074775,
       "validation_words_top1": 0.482
     },
     {
       "unlisted": 0.05,
       "list_weight": 0.4,
-      "sharpness": 1.0,
-      "word_error_rate": 0.1953295152052916,
-      "gap": 0.04806012107881705,
+      "word_error_rate": 0.19528918286682262,
       "validation_words_top1": 0.54
     },
     {
       "unlisted": 0.05,
       "list_weight": 0.6,
-      "sharpness": 1.0,
-      "word_error_rate": 0.18121319674114705,
-      "gap": 0.04047322401558025,
+      "word_error_rate": 0.18117286440267807,
       "validation_words_top1": 0.5692
     },
     {
       "unlisted": 0.05,
       "list_weight": 0.8,
-      "sharpness": 1.0,
-      "word_error_rate": 0.1592724046140195,
-      "gap": 0.054178942956828575,
+      "word_error_rate": 0.15923207227555053,
       "validation_words_top1": 0.5848
     },
     {
       "unlisted": 0.05,
       "list_weight": 1.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.056495780460699,
+      "word_error_rate": 0.15527950310559005,
       "validation_words_top1": 0.5896
     },
     {
       "unlisted": 0.05,
       "list_weight": 1.2,
-      "sharpness": 1.0,
-      "word_error_rate": 0.1578204404291361,
-      "gap": 0.05685970651120849,
+      "word_error_rate": 0.1577801080906671,
       "validation_words_top1": 0.5896
     },
     {
       "unlisted": 0.3,
       "list_weight": 0.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.29414374445430347,
-      "gap": 0.027274223989089564,
+      "word_error_rate": 0.29410341211583446,
       "validation_words_top1": 0.398
     },
     {
       "unlisted": 0.3,
       "list_weight": 0.2,
-      "sharpness": 1.0,
-      "word_error_rate": 0.24497862386061145,
-      "gap": 0.04159697988654623,
+      "word_error_rate": 0.24493829152214244,
       "validation_words_top1": 0.4576
     },
     {
       "unlisted": 0.3,
       "list_weight": 0.4,
-      "sharpness": 1.0,
-      "word_error_rate": 0.19875776397515527,
-      "gap": 0.04549996119989487,
+      "word_error_rate": 0.1987174316366863,
       "validation_words_top1": 0.5096
     },
     {
       "unlisted": 0.3,
       "list_weight": 0.6,
-      "sharpness": 1.0,
-      "word_error_rate": 0.18456078083407276,
-      "gap": 0.039429176642482314,
+      "word_error_rate": 0.18452044849560378,
       "validation_words_top1": 0.54
     },
     {
       "unlisted": 0.3,
       "list_weight": 0.8,
-      "sharpness": 1.0,
-      "word_error_rate": 0.16120835686053078,
-      "gap": 0.054622707731527706,
+      "word_error_rate": 0.16116802452206178,
       "validation_words_top1": 0.5536
     },
     {
       "unlisted": 0.3,
       "list_weight": 1.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.1570137936597564,
-      "gap": 0.055042726007765885,
+      "word_error_rate": 0.15697346132128742,
       "validation_words_top1": 0.564
     },
     {
       "unlisted": 0.3,
       "list_weight": 1.2,
-      "sharpness": 1.0,
-      "word_error_rate": 0.15890941356779867,
-      "gap": 0.05572680928888545,
+      "word_error_rate": 0.1588690812293297,
       "validation_words_top1": 0.5696
     },
     {
       "unlisted": 1.0,
       "list_weight": 0.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.29414374445430347,
-      "gap": 0.027274223989089564,
+      "word_error_rate": 0.29410341211583446,
       "validation_words_top1": 0.398
     },
     {
       "unlisted": 1.0,
       "list_weight": 0.2,
-      "sharpness": 1.0,
-      "word_error_rate": 0.24913285472291682,
-      "gap": 0.044125023257024235,
+      "word_error_rate": 0.24909252238444785,
       "validation_words_top1": 0.4416
     },
     {
       "unlisted": 1.0,
       "list_weight": 0.4,
-      "sharpness": 1.0,
-      "word_error_rate": 0.20246833911430184,
-      "gap": 0.044558753253197386,
+      "word_error_rate": 0.20242800677583286,
       "validation_words_top1": 0.48
     },
     {
       "unlisted": 1.0,
       "list_weight": 0.6,
-      "sharpness": 1.0,
-      "word_error_rate": 0.18714205049608776,
-      "gap": 0.037977071143176167,
+      "word_error_rate": 0.18710171815761878,
       "validation_words_top1": 0.5124
     },
     {
       "unlisted": 1.0,
       "list_weight": 0.8,
-      "sharpness": 1.0,
-      "word_error_rate": 0.16391062353795274,
-      "gap": 0.052306209671185815,
+      "word_error_rate": 0.16387029119948374,
       "validation_words_top1": 0.528
     },
     {
       "unlisted": 1.0,
       "list_weight": 1.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.1590304105832056,
-      "gap": 0.054033206924137225,
+      "word_error_rate": 0.15899007824473663,
       "validation_words_top1": 0.536
     },
     {
       "unlisted": 1.0,
       "list_weight": 1.2,
-      "sharpness": 1.0,
-      "word_error_rate": 0.16011938372186818,
-      "gap": 0.053861030622502915,
+      "word_error_rate": 0.1600790513833992,
       "validation_words_top1": 0.5444
-    },
-    {
-      "unlisted": 0.05,
-      "list_weight": 1.0,
-      "sharpness": 0.6,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.036618301019478446
-    },
-    {
-      "unlisted": 0.05,
-      "list_weight": 1.0,
-      "sharpness": 0.7,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.03610552134175343
-    },
-    {
-      "unlisted": 0.05,
-      "list_weight": 1.0,
-      "sharpness": 0.8,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.04082789126995469
-    },
-    {
-      "unlisted": 0.05,
-      "list_weight": 1.0,
-      "sharpness": 0.9,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.049636141442721035
-    },
-    {
-      "unlisted": 0.05,
-      "list_weight": 1.0,
-      "sharpness": 1.0,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.056495780460699
-    },
-    {
-      "unlisted": 0.05,
-      "list_weight": 1.0,
-      "sharpness": 1.2,
-      "word_error_rate": 0.15531983544405906,
-      "gap": 0.063525124824368
     }
   ],
   "search": [
@@ -615,6 +531,106 @@
       "wrong_per_query": 0.0,
       "right_among_returned": 1.0,
       "f1": 0.0
+    }
+  ],
+  "context": [
+    {
+      "neighbours": false,
+      "pair_discount": null,
+      "sharpness": 0.5,
+      "word_error_rate": 0.15527950310559005,
+      "gap": 0.07453120419926246
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 0.5,
+      "sharpness": 0.5,
+      "word_error_rate": 0.13047511494716463,
+      "gap": 0.020447101676218587
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 0.9,
+      "sharpness": 0.5,
+      "word_error_rate": 0.13015245623941277,
+      "gap": 0.019326304374521076
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.2,
+      "sharpness": 0.5,
+      "word_error_rate": 0.1300314592240058,
+      "gap": 0.018702045208241713
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.5,
+      "word_error_rate": 0.12938614180850205,
+      "gap": 0.01808410175729797
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 2.0,
+      "sharpness": 0.5,
+      "word_error_rate": 0.1305557796241026,
+      "gap": 0.017433813832055688
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 3.0,
+      "sharpness": 0.5,
+      "word_error_rate": 0.13176574977817213,
+      "gap": 0.017245717535369975
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.3,
+      "word_error_rate": 0.13071710897797853,
+      "gap": 0.156232090609802
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.4,
+      "word_error_rate": 0.12970880051625394,
+      "gap": 0.054036096259857905
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.5,
+      "word_error_rate": 0.12938614180850205,
+      "gap": 0.01808410175729797
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.6,
+      "word_error_rate": 0.12950713882390902,
+      "gap": 0.02238673428693924
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.7,
+      "word_error_rate": 0.12974913285472292,
+      "gap": 0.034276803457951546
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 0.8,
+      "word_error_rate": 0.12950713882390902,
+      "gap": 0.04411170049621547
+    },
+    {
+      "neighbours": true,
+      "pair_discount": 1.6,
+      "sharpness": 1.0,
+      "word_error_rate": 0.12962813583931596,
+      "gap": 0.0568883535097432
     }
   ]
 }

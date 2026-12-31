@@ -31,7 +31,8 @@ class Settings:
     mined_weight: float = 0.3
     list_weight: float = 1.0
     unlisted: float = 0.05
-    sharpness: float = 0.7
+    sharpness: float = 0.5
+    pair_discount: float = 1.6
 
 
 @dataclass

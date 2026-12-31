@@ -11,7 +11,6 @@ from typing import Annotated
 import typer
 
 from romanurdu import clean, data, testing, tuning
-from romanurdu.clean import tokens
 from romanurdu.reader import BadModel, Reader
 from romanurdu.search import SIMILAR, Index
 from romanurdu.train import build
@@ -99,23 +98,24 @@ def read(
     """Write a Roman Urdu word or message in Urdu script."""
     reader = _load(model)
     text = sys.stdin.read().rstrip("\n") if message == "-" else message
-    words = [token.text for token in clean.words(text) if not token.is_urdu]
     if alternatives == 1 and not as_json:
         typer.echo(reader.read_message(text))
         return
-    readings = reader.read(words, alternatives)
+    tokens = clean.words(text)
+    found = zip(tokens, reader.read_words(text, tokens, alternatives), strict=True)
+    readings = [(token.text, guesses) for token, guesses in found if not token.is_urdu]
     if as_json:
         rows = [
             {"word": word, "readings": [vars(guess) for guess in guesses]}
-            for word, guesses in zip(words, readings, strict=True)
+            for word, guesses in readings
         ]
         report = {"urdu": reader.read_message(text), "words": rows}
         typer.echo(json.dumps(report, ensure_ascii=False))
         return
-    width = max((len(word) for word in words), default=0)
-    for word, guesses in zip(words, readings, strict=True):
-        found = "  ".join(f"{guess.urdu} {_chance(guess.chance)}" for guess in guesses)
-        typer.echo(f"{word:<{width}}  {found}")
+    width = max((len(word) for word, _ in readings), default=0)
+    for word, guesses in readings:
+        listed = "  ".join(f"{guess.urdu} {_chance(guess.chance)}" for guess in guesses)
+        typer.echo(f"{word:<{width}}  {listed}")
 
 
 def _read_text(file: Path) -> str:
@@ -139,12 +139,12 @@ def find(
     ] = SIMILAR,
 ) -> None:
     """Print the messages that contain a word, however it was spelled and in either script."""
-    query = [(token.word, token.is_urdu) for token in tokens(word)]
+    query = [(token.word, token.is_urdu) for token in clean.tokens(word)]
     if len(query) != 1:
         raise _fail("give exactly one word to look for")
     reader = _load(model)
     lines = _read_text(file).splitlines()
-    found = [tokens(line) for line in lines]
+    found = [clean.tokens(line) for line in lines]
     index = Index(reader.model, [(token.word, token.is_urdu) for line in found for token in line])
     matches = index.find(query, similar)[0]
     count = 0
@@ -166,6 +166,7 @@ class Part(StrEnum):
 class Step(StrEnum):
     letters = "letters"
     list = "list"
+    context = "context"
     search = "search"
 
 

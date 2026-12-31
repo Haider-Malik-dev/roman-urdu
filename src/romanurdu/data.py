@@ -9,7 +9,8 @@ import re
 import urllib.request
 import zipfile
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
+from itertools import islice
 from pathlib import Path
 from typing import NamedTuple
 
@@ -154,10 +155,27 @@ def urdu_words(text: str) -> list[str]:
     return [word for part in re.split(r"[\s۔،؟!.:;()\"'/-]+", text) if (word := clean.urdu(part))]
 
 
-def count_words(folder: Path) -> Counter[str]:
-    """How often each word occurs in the training half of Urdu Wikipedia."""
-    counts: Counter[str] = Counter()
+def wikipedia(folder: Path) -> Iterator[str]:
+    """The training half of Urdu Wikipedia, line by line."""
     with gzip.open(_need(folder, "wikipedia.txt.gz"), "rt", encoding="utf-8") as lines:
-        for line in lines:
-            counts.update(urdu_words(line))
+        yield from lines
+
+
+def in_wikipedia(folder: Path, texts: Sequence[str]) -> list[bool]:
+    """Whether the words of each text occur in Wikipedia, one after the other."""
+    wanted = {text: f" {' '.join(urdu_words(text))} " for text in texts}
+    found: set[str] = set()
+    lines = wikipedia(folder)
+    while part := list(islice(lines, 50_000)):
+        everything = "\n".join(f" {' '.join(urdu_words(line))} " for line in part)
+        found |= {text for text, words in wanted.items() if words in everything}
+        wanted = {text: words for text, words in wanted.items() if text not in found}
+    return [text in found for text in texts]
+
+
+def count_words(folder: Path) -> Counter[str]:
+    """How often each word occurs in Wikipedia."""
+    counts: Counter[str] = Counter()
+    for line in wikipedia(folder):
+        counts.update(urdu_words(line))
     return counts

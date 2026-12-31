@@ -9,9 +9,10 @@ from pathlib import Path
 
 import numpy as np
 
-from romanurdu import align, data
+from romanurdu import align, clean, data
 from romanurdu import evaluate as ev
-from romanurdu.model import Settings, Transliterator
+from romanurdu.context import Neighbours
+from romanurdu.model import Guess, Settings, Transliterator
 from romanurdu.reader import CANDIDATES, Reader
 from romanurdu.search import Index
 from romanurdu.train import select
@@ -28,7 +29,8 @@ LETTERS_SHOWN = ("order", "discount", "mined_share", "mined_weight")
 LIST_WEIGHTS = (0.0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2)
 UNLISTED = (0.05, 0.3, 1.0)
 SENTENCES = 1500
-SHARPNESS = (0.6, 0.7, 0.8, 0.9, 1.0, 1.2)
+PAIR_DISCOUNTS = (0.5, 0.9, 1.2, 1.6, 2.0, 3.0)
+SHARPNESS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0)
 LIMITS = [round(0.05 * step, 2) for step in range(1, 20)]
 
 
@@ -66,10 +68,7 @@ def tune_letters(folder: Path) -> list[dict]:
 
 
 def tune_list(folder: Path, reader: Reader) -> list[dict]:
-    """How much the word list counts, by word error rate on development sentences.
-
-    Then how sure to sound: the smallest gap between the chance it gives and how often it is right.
-    """
+    """How much the word list counts, by word error rate on development sentences."""
     words = typed_words(folder)
     truth = [pair.urdu for pair in words]
     sentences = data.load_sentences(folder, "dev")[:SENTENCES]
@@ -77,30 +76,63 @@ def tune_list(folder: Path, reader: Reader) -> list[dict]:
     raw = dict(zip(distinct, reader.model.read(distinct, CANDIDATES), strict=True))
 
     def trial(**change: float) -> tuple[dict, dict]:
-        """The settings with their word error rate and gap, and the ranked readings."""
+        """The settings with their word error rate, and the ranked readings."""
         settings = replace(reader.settings, **change)
         rank = Reader(reader.model, reader.counts, settings).rank
         ranked = {word: rank(guesses) for word, guesses in raw.items()}
         scores = ev.evaluate_sentences(
             sentences,
-            {"reader": ranked},
+            {"reader": ev.one_by_one(sentences, ranked)},
             set(reader.counts),
         )["systems"]["reader"]
-        found = {
-            "word_error_rate": scores["word_error_rate"],
-            "gap": scores.get("confidence", {}).get("gap"),
-        }
-        return change | found, ranked
+        return change | {"word_error_rate": scores["word_error_rate"]}, ranked
 
     tried = []
     for unlisted in UNLISTED:
         for weight in LIST_WEIGHTS:
-            row, ranked = trial(unlisted=unlisted, list_weight=weight, sharpness=1.0)
+            row, ranked = trial(unlisted=unlisted, list_weight=weight)
             top1 = ev.word_scores(truth, [ranked[pair.roman] for pair in words])["top1"]
             tried.append(row | {"validation_words_top1": top1})
-    best = min(tried, key=lambda row: row["word_error_rate"])
-    chosen = {"unlisted": best["unlisted"], "list_weight": best["list_weight"]}
-    return tried + [trial(**chosen, sharpness=value)[0] for value in SHARPNESS]
+    return tried
+
+
+class _Remembered:
+    """Stands in for the chunk model, whose readings are the same in every trial."""
+
+    def __init__(self, model: Transliterator, words: Sequence[str]) -> None:
+        self.found = dict(zip(words, model.read(words, CANDIDATES), strict=True))
+
+    def read(self, words: Sequence[str], most: int) -> list[list[Guess]]:
+        return [self.found[word][:most] for word in words]
+
+
+def tune_context(folder: Path, reader: Reader) -> list[dict]:
+    """How much is taken off each pair of words, by word error rate on development sentences.
+
+    Then how sure to sound: the smallest gap between the chance it gives and how often it is right.
+    """
+    sentences = data.load_sentences(folder, "dev")[:SENTENCES]
+    told = [(text, clean.tokens(text)) for text, _ in sentences]
+    letters = _Remembered(reader.model, ev.roman_words(sentences))
+    pairs = (reader.neighbours.pairs, reader.neighbours.times, reader.neighbours.numbers)
+
+    def trial(*known: np.ndarray | int, **change: float) -> dict:
+        settings = replace(reader.settings, **change)
+        neighbours = Neighbours(reader.counts, settings, *known)
+        changed = Reader(letters, reader.counts, settings, (), neighbours)
+        found = {"reader": [changed.read_words(text, words) for text, words in told]}
+        scores = ev.evaluate_sentences(sentences, found, set(reader.counts))["systems"]["reader"]
+        return {
+            "neighbours": bool(known),
+            "pair_discount": settings.pair_discount if known else None,
+            "sharpness": settings.sharpness,
+            "word_error_rate": scores["word_error_rate"],
+            "gap": scores.get("confidence", {}).get("gap"),
+        }
+
+    tried = [trial(), *(trial(*pairs, pair_discount=off) for off in PAIR_DISCOUNTS)]
+    best = min(tried[1:], key=lambda row: row["word_error_rate"])["pair_discount"]
+    return tried + [trial(*pairs, pair_discount=best, sharpness=value) for value in SHARPNESS]
 
 
 def tune_search(folder: Path, reader: Reader) -> list[dict]:

@@ -71,15 +71,25 @@ def test_confidence_compares_what_it_says_with_what_is_right():
     assert np.isclose(report["gap"], 0.1)
 
 
+def test_urdu_words_in_a_roman_sentence_are_not_read():
+    sentences = [("din اور raat", "دن اور رات")]
+    assert ev.roman_words(sentences) == ["din", "raat"]
+    table = {"din": only("دن"), "raat": only("رات")}
+    assert ev.one_by_one(sentences, table) == [[only("دن"), only("اور", 1.0), only("رات")]]
+
+
 def test_sentences_are_scored_by_word():
     table = {"din": only("دن"), "raat": only("رت"), "aur": only("اور")}
     sentences = [("Din aur raat", "دن اور رات۔"), ("din", "دن رات")]
-    report = ev.evaluate_sentences(sentences, {"table": table}, {"دن", "اور"})
+    systems = {"table": ev.one_by_one(sentences, table)}
+    report = ev.evaluate_sentences(sentences, systems, {"دن", "اور"}, [False, True])
     assert report["words"] == 5
     assert np.isclose(report["systems"]["table"]["word_error_rate"], 2 / 5)
     assert report["sentences_with_equal_word_count"] == 1
     assert report["systems"]["table"]["known_words_right"] == 1
     assert report["systems"]["table"]["new_words_right"] == 0
+    assert report["sentences_in_the_word_list_text"] == 1
+    assert np.isclose(report["systems"]["table"]["word_error_rate_without_those"], 1 / 3)
 
 
 def test_pile_knows_the_other_spellings():

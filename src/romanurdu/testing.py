@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from romanurdu import data
+from romanurdu import clean, data
 from romanurdu import evaluate as ev
 from romanurdu.baselines import NearestSpelling, letter_table
 from romanurdu.model import Guess
@@ -14,6 +14,7 @@ from romanurdu.search import SIMILAR, Index
 
 EDIT_LIMIT = 0.75  # from `romanurdu tune search`
 MODEL, WITH_LIST = "chunk model", "chunk model + word list"
+IN_CONTEXT = "chunk model + word list + neighbours"
 
 
 def _table(rows: Sequence[Sequence[str]]) -> str:
@@ -78,14 +79,25 @@ def test_sentences(folder: Path, reader: Reader) -> tuple[dict, str]:
     # them "hai", "ke" and "aur". A lookup without those would lose before it starts, so it gets
     # all pairs here. The model does not.
     everything = [pair for split in data.SPLITS for pair in pairs[split]]
+    alone = _read_all(ev.roman_words(sentences), everything, reader)
+    systems = {name: ev.one_by_one(sentences, found) for name, found in alone.items()}
+    systems[IN_CONTEXT] = [reader.read_words(text, clean.tokens(text)) for text, _ in sentences]
     result = ev.evaluate_sentences(
         sentences,
-        _read_all(ev.roman_words(sentences), everything, reader),
+        systems,
         {pair.urdu for pair in pairs["train"]} | set(reader.counts),
+        data.in_wikipedia(folder, [native for _, native in sentences]),
     )
-    rows = [["", "word error rate", "known words right", "new words right"]]
+    rows = [
+        ["", "word error rate", "known words right", "new words right", "rate on unlisted text"]
+    ]
     for name, scores in result["systems"].items():
-        keys = ("word_error_rate", "known_words_right", "new_words_right")
+        keys = (
+            "word_error_rate",
+            "known_words_right",
+            "new_words_right",
+            "word_error_rate_without_those",
+        )
         rows.append([name] + [_percent(scores[key]) for key in keys])
     return result, _table(rows)
 

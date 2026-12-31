@@ -75,6 +75,8 @@ def test_evaluate_fills_one_report(folder, for_test, tmp_path):
     assert overlap["words_shared_after_cleaning"] == 1
     assert report["words"]["new_words"]["chunk model"]["words"] == 2
     assert report["sentences"]["words"] == 7
+    assert report["sentences"]["sentences_in_the_word_list_text"] == 2
+    assert len(report["sentences"]["systems"]) == 6
     assert report["search"]["roman_to_roman"]["exact match"]["found"] == 0
 
 
@@ -83,10 +85,11 @@ def test_tune_reads_no_test_data(folder, for_test, tmp_path):
     for name in ("pairs.zip", "dev.roman.txt", "dev.native.txt"):
         (tmp_path / name).write_bytes((folder / name).read_bytes())
     out = tmp_path / "tuning.json"
-    for step in ("letters", "list", "search"):
+    for step in ("letters", "list", "context", "search"):
         assert "saved" in run("tune", step, tmp_path, for_test, out)
     report = json.loads(out.read_text(encoding="utf-8"))
     assert {row["order"] for row in report["letters"]} == {4, 5, 6}
+    assert {row["neighbours"] for row in report["context"]} == {True, False}
     assert {row["method"] for row in report["search"]} == {"sound", "edit distance"}
 
 

@@ -172,18 +172,38 @@ def evaluate_words(
 
 def roman_words(sentences: Sequence[tuple[str, str]]) -> list[str]:
     """Every different Roman word, for reading all of them at once."""
-    return sorted({token.word for text, _ in sentences for token in clean.tokens(text)})
+    return sorted(
+        {token.word for text, _ in sentences for token in clean.tokens(text) if not token.is_urdu}
+    )
+
+
+def one_by_one(
+    sentences: Sequence[tuple[str, str]], found: Mapping[str, list[Guess]]
+) -> list[Readings]:
+    """Readings of the words of every sentence, for a system that reads each word on its own.
+
+    A word that is in Urdu script already stays as it is.
+    """
+    return [
+        [
+            [Guess(token.word, 1.0)] if token.is_urdu else found[token.word]
+            for token in clean.tokens(text)
+        ]
+        for text, _ in sentences
+    ]
 
 
 def evaluate_sentences(
     sentences: Sequence[tuple[str, str]],
-    systems: Mapping[str, Mapping[str, list[Guess]]],
+    systems: Mapping[str, Sequence[Readings]],
     known: set[str],
+    repeated: Sequence[bool] | None = None,
 ) -> dict:
-    """Word error rate over whole sentences, every word read on its own.
+    """Word error rate over whole sentences, from the readings of every word in each of them.
 
     Where both scripts have the same number of words they are also compared one by one, which
-    shows how known and new words do and whether the confidence can be trusted.
+    shows how known and new words do and whether the confidence can be trusted. `repeated` marks
+    sentences that also occur in the text behind the word list. They are counted once more without.
     """
     roman = [[token.word for token in clean.tokens(text)] for text, _ in sentences]
     truth = [urdu_words(native) for _, native in sentences]
@@ -200,17 +220,25 @@ def evaluate_sentences(
         "new_word_share": float(new.mean()),
         "systems": {},
     }
+    fresh = [row for row in rows if not repeated[row]] if repeated else rows
+    if repeated:
+        report["sentences_in_the_word_list_text"] = len(rows) - len(fresh)
     for name, found in systems.items():
-        first = {word: guesses[0].urdu if guesses else "" for word, guesses in found.items()}
-        errors_ = sum(distance([first[w] for w in roman[row]], truth[row]) for row in rows)
-        guesses = [found[word] for row in level for word in roman[row]]
+        wrong = {
+            row: distance([g[0].urdu if g else "" for g in found[row]], truth[row]) for row in rows
+        }
+        guesses = [guesses for row in level for guesses in found[row]]
         right = np.array([bool(g) and g[0].urdu == w for g, w in zip(guesses, wanted, strict=True)])
         report["systems"][name] = {
-            "word_error_rate": errors_ / total,
+            "word_error_rate": sum(wrong.values()) / total,
             "words_right": float(right.mean()),
             "known_words_right": float(right[~new].mean()),
             "new_words_right": float(right[new].mean()) if new.any() else None,
         }
+        if repeated:
+            words = sum(len(truth[row]) for row in fresh)
+            rate = sum(wrong[row] for row in fresh) / words if words else None
+            report["systems"][name]["word_error_rate_without_those"] = rate
         if has_chances(guesses):
             report["systems"][name]["confidence"] = confidence(wanted, guesses)
     return report

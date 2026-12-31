@@ -18,20 +18,28 @@ $ romanurdu find shikayat examples/messages.txt
 3 of 10 messages
 ```
 
+The words next to a word help to read it. In the next message "kha" is first "said" and then "ate":
+
+```
+$ romanurdu read "ap ne kha k khana kha lia"
+آپ نے کہا کہ کھانا کھا لیا
+```
+
 It also makes mistakes. The file has a fourth complaint, spelled "shikyat", and the search misses it.
 Ask for more than one reading to see where it is unsure:
 
 ```
-$ romanurdu read "bhai masla zindgi subah" --top 3
-bhai    بھی 67%  بھائی 32%  بہائی <1%
-masla   مسئلہ 91%  مثلا 5%  مثلہ 3%
-zindgi  زندگی >99%  زیندگی <1%  ژندگی <1%
-subah   صوبہ 95%  صبح 4%  سبا <1%
+$ romanurdu read "mera bhai kal subah aya tha" --top 3
+mera   میرا 93%  میر 2%  مرا 1%
+bhai   بھائی 77%  بھی 23%  بہائی <1%
+kal    کل 82%  کا 9%  کال 3%
+subah  صوبہ 56%  صبح 41%  سبا <1%
+aya    آیا 74%  ایا 6%  و 5%
+tha    تھا 94%  تا 2%  تہ <1%
 ```
 
-"bhai" (brother) came out as "also", and "subah" (morning) as "province", with 95% confidence. Each
-word is read on its own, and the word counts behind that choice come from Wikipedia, which writes
-about provinces more than about mornings.
+"subah" (morning) came out as "province". What it knows about words and their neighbours comes from
+Wikipedia, which writes about provinces more than about mornings.
 
 ## Results
 
@@ -42,18 +50,24 @@ wrong, missing and extra words, so lower is better.
 
 | | Word error rate |
 | --- | --- |
-| Look up the nearest known spelling | 61.0% |
-| Letter table | 55.1% |
-| Letter table, then the closest word in the word list | 49.8% |
-| Chunk model | 29.7% |
-| **Chunk model + word list** | **15.9%** |
+| Look up the nearest known spelling | 60.9% |
+| Letter table | 55.0% |
+| Letter table, then the closest word in the word list | 49.6% |
+| Chunk model | 29.6% |
+| Chunk model + word list | 15.8% |
+| **Chunk model + word list + the words next to it** | **13.0%** |
 
-- **The confidence means something here.** It is at least 80% sure of 73% of the words and right on
-  93.6% of those. On the rest it is right 67.5% of the time. This and the next point were counted
-  word by word, on the 3,570 sentences where the number of words comes out the same.
+- **The words next to it take away more than one mistake in six.** This is what `read` does with a
+  message. The other rows read every word on its own.
+- **The confidence means something here.** It is at least 80% sure of 83% of the words and right on
+  95.0% of those. On the rest it is right 61.8% of the time. This and the next point were counted
+  word by word, on the 3,574 sentences where the number of words comes out the same.
 - **A word that is new to both the pairs and the word list is mostly wrong.** That is 1% of the words
-  here. The word list makes them worse, 9.9% right instead of 21.4%, because it pulls a rare name
-  towards a common word.
+  here. The word list makes them worse, 11.7% right instead of 23.1%, because it pulls a rare name
+  towards a common word. The neighbours change little, 11.9%.
+- **Some sentences are not new to the word list.** The words of 715 of them occur in the same order
+  in the text that the list and the neighbours are counted on. More than half of those have one to
+  three words. Without them the error rate is 12.9%.
 - **The tested model never saw the commonest words.** The makers of the word pairs took every spelling
   in their test sets out of training, and with them "hai", "ke" and "aur". The nearest-spelling lookup
   got them back, because without them it has no chance.
@@ -74,8 +88,7 @@ words it has met, so it gets none of these.
 - **Read the last row with care.** Most of these test words were picked from the same Wikipedia text
   that the word list is counted on, and 77% of the test rows are in the list. So the row above it is
   the fair one for a new word. The sentences are the better test of the list, because they come from
-  other articles. 460 of them do occur in the text behind the list, mostly headings and stock phrases
-  of two words. Without those 460 the error rate is 15.8%, so they change next to nothing.
+  other articles.
 - **"Never seen" needed a check.** As written, no test word is in training. With Arabic and Urdu forms
   of one letter treated as the same, 116 of 6,321 are, and they are left out above. With them the
   first answer is right 42.3% of the time, so they hardly matter.
@@ -83,8 +96,8 @@ words it has met, so it gets none of these.
   hold two words in one. Of the 14,423 rows, 8,965 have a word that sits inside a longer training
   word. On the other 5,458 the chunk model gets 35.9% first and 62.9% in five. Those are harder in
   any case: the letter table drops from 17.0% to 6.1%.
-- **It is too sure of single words.** With the word list it is at least 80% sure of 46% of them, and
-  right on 75.8% of those.
+- **It is a little too sure of single words.** With the word list it is at least 80% sure of 28% of
+  them. It says 91% on average there and is right on 80.7%.
 - **A published neural model is ahead on three of the four sources.** The table has the figures from
   [the paper behind the word pairs](https://arxiv.org/abs/2205.03018), whose model learned from 21
   languages. An older system gets 36.7% on the Dakshina words. Here the answers of this tool are
@@ -144,7 +157,7 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 
 romanurdu download                   # 44 MB, checksums verified
-romanurdu train                      # one to two minutes, no GPU
+romanurdu train                      # about two minutes, no GPU
 romanurdu read "zindagi bohat khubsurat hai"
 romanurdu read - --json < message.txt
 romanurdu find shikayat messages.txt --similar 0.05
@@ -155,10 +168,10 @@ To repeat the results:
 
 ```bash
 romanurdu train --for-test           # leaves the validation and test words out
-romanurdu evaluate sentences         # each part takes three to five minutes
+romanurdu evaluate sentences         # each part takes three to six minutes
 romanurdu evaluate words
 romanurdu evaluate search
-romanurdu tune letters               # also: tune list, tune search. Reads no test data
+romanurdu tune letters               # also: list, context, search. Reads no test data
 ```
 
 The numbers are in [`reports/scores.json`](reports/scores.json) and the settings that were tried in
@@ -175,12 +188,16 @@ After training nothing needs a network, and no message leaves your computer.
 | `ngram.py` | Chances of a letter chunk after the four before it (Kneser-Ney) |
 | `model.py` | Beam search over every way to cut a word into chunks |
 | `reader.py` | Weigh in how common each word is, read whole messages, save and load |
+| `context.py` | Weigh in how often two words stand next to each other |
 | `search.py` | Compare words by what they may say |
 | `baselines.py`, `evaluate.py`, `testing.py`, `tuning.py` | The simple alternatives, the scores and the settings |
 
 - **Chunks, not letters.** Nobody told the model that "sh" is ش or that "z" can be ز, ذ, ض or ظ. It
   finds that by cutting 76,000 typed pairs into chunks of one to three Roman letters and up to two Urdu
   letters, again and again, until the cuts explain the pairs best.
+- **Neighbours are counted, not learned.** Of the word pairs in the Wikipedia text, the 548,000 that
+  occur more than once are kept. For every word the chances of all readings of the whole sentence are
+  added up (forward-backward). A number counts as a word, so "2 din" is "2 days" and not "2 religion".
 - **Search compares readings, not spellings.** Every word becomes its likely Urdu readings with their
   chances. Letters that sound the same count as one. Two words match when their readings overlap,
   which is also why it works across scripts.
@@ -191,8 +208,8 @@ After training nothing needs a network, and no message leaves your computer.
 - Tested on Wikipedia sentences typed by annotators. Real chats have more slang, more English and
   more shortcuts such as "plz" or "h" for "hai". That was not measured, and the messages on this page
   are invented.
-- Every word is read on its own. "main" can be میں (I, in) or مین (main), and the sentence does not
-  help it choose.
+- Only the words right next to each other help, and only as Wikipedia uses them. Chats talk about
+  other things, in other words.
 - Neat spacing is not restored. "milega" comes out as ملےگا, where many would write ملے گا.
 - Search finds words, not meanings: "shikayat" does not find "complaint".
 

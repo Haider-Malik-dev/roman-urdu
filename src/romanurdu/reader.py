@@ -13,10 +13,12 @@ from typing import BinaryIO
 import numpy as np
 
 from romanurdu import clean
+from romanurdu.context import NUMBER, Neighbours, rows
 from romanurdu.model import Guess, Settings, Transliterator
 from romanurdu.ngram import Ngrams
 
 CANDIDATES = 40  # readings per word that the word list may reorder
+CHOICES = 20  # of those, how many the words next to it may reorder
 _MARKS = str.maketrans({"?": "؟", ",": "،", ";": "؛"})
 _MARK = re.compile(r"(?<!\d)[?,;]|[?,;](?!\d)")
 _FULL_STOP = re.compile(r"(?<!\.)\.(?=\s|$)")
@@ -33,11 +35,13 @@ class Reader:
         counts: Mapping[str, int],
         settings: Settings,
         learned_from: Sequence[str] = (),
+        neighbours: Neighbours | None = None,
     ) -> None:
         self.model = model
         self.counts = counts
         self.settings = settings
         self.learned_from = tuple(learned_from)
+        self.neighbours = neighbours or Neighbours(counts, settings)
         self._seen: dict[str, list[Guess]] = {}
 
     def rank(self, guesses: Sequence[Guess], list_weight: float | None = None) -> list[Guess]:
@@ -57,18 +61,35 @@ class Reader:
         return sorted(ranked, key=lambda guess: -guess.chance)
 
     def read(self, words: Sequence[str], most: int = 5) -> list[list[Guess]]:
-        """Urdu spellings of Roman words, best first, with the chance that each one is right."""
+        """Urdu spellings of single Roman words, best first, with the chance of each."""
         cleaned = [clean.roman(word) for word in words]
         new = [word for word in dict.fromkeys(cleaned) if word not in self._seen]
         for word, guesses in zip(new, self.model.read(new, CANDIDATES), strict=True):
             self._seen[word] = self.rank(guesses)
         return [self._seen[word][:most] for word in cleaned]
 
+    def read_words(
+        self, message: str, words: Sequence[clean.Token], most: int = 5
+    ) -> list[list[Guess]]:
+        """Readings of words in a message. The words next to each one help to choose."""
+        alone = iter(self.read([token.word for token in words if not token.is_urdu], CHOICES))
+        readings = [[Guess(t.word, 1.0)] if t.is_urdu else next(alone) for t in words]
+        fixed = [Guess(NUMBER, 1.0)]
+        found: list[list[Guess]] = [[] for _ in words]
+        for row in rows(message, words, [bool(guesses) for guesses in readings]):
+            guesses = [fixed if place is None else readings[place] for place in row]
+            for place, weighed in zip(row, self.neighbours.weigh(guesses), strict=True):
+                if place is not None:
+                    found[place] = weighed[:most]
+        return found
+
     def read_message(self, message: str) -> str:
         """The message in Urdu script. Links, amounts and Urdu words stay as they are."""
-        roman = [token for token in clean.words(message) if not token.is_urdu]
+        words = clean.words(message)
         parts, end = [], 0
-        for token, guesses in zip(roman, self.read([t.word for t in roman], 1), strict=True):
+        for token, guesses in zip(words, self.read_words(message, words, 1), strict=True):
+            if token.is_urdu:
+                continue
             parts.append(_punctuate(message[end : token.start]))
             parts.append(guesses[0].urdu if guesses else token.text)
             end = token.start + len(token.text)
@@ -99,6 +120,9 @@ class Reader:
             leave=grams.leave,
             words=np.array("\n".join(self.counts)),
             counts=np.array(list(self.counts.values()), dtype=np.int64),
+            pairs=self.neighbours.pairs,
+            times=self.neighbours.times,
+            numbers=self.neighbours.numbers,
         )
 
     @classmethod
@@ -121,7 +145,9 @@ class Reader:
                 zip(words.split("\n") if words else [], saved["counts"].tolist(), strict=True)
             )
             model = Transliterator(saved["codes"], saved["usage"], grams)
-        return cls(model, counts, Settings(**about), learned_from)
+            settings = Settings(**about)
+            seen = (saved["pairs"], saved["times"], int(saved["numbers"]))
+        return cls(model, counts, settings, learned_from, Neighbours(counts, settings, *seen))
 
 
 def _punctuate(text: str) -> str:

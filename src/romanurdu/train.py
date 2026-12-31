@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 from romanurdu import data
+from romanurdu.context import Neighbours
 from romanurdu.model import Settings, Transliterator
 from romanurdu.reader import Reader
 
@@ -39,6 +40,8 @@ def build(folder: Path, splits: Sequence[str], settings: Settings | None = None)
     every = [pair for split in splits for pair in data.load_pairs(folder, split)]
     pairs, weight = select(every, settings)
     del every
-    return Reader(
-        Transliterator.train(pairs, weight, settings), word_list(folder), settings, splits
-    )
+    model = Transliterator.train(pairs, weight, settings)
+    del pairs
+    counts = word_list(folder)
+    neighbours = Neighbours.learn(counts, settings, data.wikipedia(folder))
+    return Reader(model, counts, settings, splits, neighbours)

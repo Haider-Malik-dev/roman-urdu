@@ -97,3 +97,10 @@ def test_download_keeps_files_that_are_there(tmp_path):
     assert [p.name for p in data.download(folder, {"a.txt": part})] == ["a.txt"]
     source.unlink()
     assert [p.read_bytes() for p in data.download(folder, {"a.txt": part})] == [text]
+
+
+def test_a_sentence_is_looked_for_as_whole_words_in_a_row(tmp_path):
+    with gzip.open(tmp_path / "wikipedia.txt.gz", "wt", encoding="utf-8") as out:
+        out.write("میرا نام کتاب ہے۔\nآج رات بارش ہے\n")
+    texts = ["نام، کتاب", "نام ہے", "آج را", "ہے آج", "رات بارش"]
+    assert data.in_wikipedia(tmp_path, texts) == [True, False, False, False, True]
