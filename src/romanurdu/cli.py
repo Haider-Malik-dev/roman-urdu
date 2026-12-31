@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from romanurdu import data, testing, tuning
+from romanurdu import clean, data, testing, tuning
 from romanurdu.clean import tokens
 from romanurdu.reader import BadModel, Reader
 from romanurdu.search import SIMILAR, Index
@@ -99,7 +99,7 @@ def read(
     """Write a Roman Urdu word or message in Urdu script."""
     reader = _load(model)
     text = sys.stdin.read().rstrip("\n") if message == "-" else message
-    words = [token.text for token in tokens(text) if not token.is_urdu]
+    words = [token.text for token in clean.words(text) if not token.is_urdu]
     if alternatives == 1 and not as_json:
         typer.echo(reader.read_message(text))
         return

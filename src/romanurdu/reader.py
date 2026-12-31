@@ -65,8 +65,8 @@ class Reader:
         return [self._seen[word][:most] for word in cleaned]
 
     def read_message(self, message: str) -> str:
-        """The message in Urdu script. Links, numbers and Urdu words stay as they are."""
-        roman = [token for token in clean.tokens(message) if not token.is_urdu]
+        """The message in Urdu script. Links, amounts and Urdu words stay as they are."""
+        roman = [token for token in clean.words(message) if not token.is_urdu]
         parts, end = [], 0
         for token, guesses in zip(roman, self.read([t.word for t in roman], 1), strict=True):
             parts.append(_punctuate(message[end : token.start]))
@@ -125,11 +125,11 @@ class Reader:
 
 
 def _punctuate(text: str) -> str:
-    """Urdu punctuation between words, but not inside a link or a number."""
+    """Urdu punctuation between words, but not in a link, a number or "Rs."."""
     parts, end = [], 0
-    for link in clean.LINK.finditer(text):
-        parts += [_urdu_marks(text[end : link.start()]), link[0]]
-        end = link.end()
+    for found in clean.AS_IS.finditer(text):
+        parts += [_urdu_marks(text[end : found.start()]), found[0]]
+        end = found.end()
     return "".join([*parts, _urdu_marks(text[end:])])
 
 

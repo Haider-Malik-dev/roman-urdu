@@ -30,6 +30,13 @@ _NOT_URDU = re.compile(f"[^{URDU}]")
 _NOT_LATIN = re.compile("[^a-z]")
 _STRETCHED = re.compile(r"(.)\1{2,}")
 LINK = re.compile(r"\S+@\S+|(?:https?://|www\.)\S+")
+# Not Urdu words, though they are in Roman letters: "5kg", "3rd", "Rs. 500".
+_UNITS = "kg|gm?|mg|km|cm|mm|m|ml|ltr|l|am|pm|hrs?|mins?|gb|mb|tb|k|st|nd|rd|th"
+AS_IS = re.compile(
+    rf"{LINK.pattern}|(?<![\d.,])[\d.,]*\d(?:{_UNITS})\b"
+    r"|\brs\.?(?=\s*\d)|(?<=\d)\s?rs\b\.?(?!\w)",
+    re.IGNORECASE,
+)
 _WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*")
 
 
@@ -61,3 +68,13 @@ def tokens(message: str) -> list[Token]:
         elif word := urdu(match[0]):
             found.append(Token(match[0], match.start(), word, True))
     return found
+
+
+def words(message: str) -> list[Token]:
+    """The tokens of a message without units and amounts."""
+    keep = [match.span() for match in AS_IS.finditer(message)]
+    return [
+        token
+        for token in tokens(message)
+        if not any(start <= token.start < end for start, end in keep)
+    ]
