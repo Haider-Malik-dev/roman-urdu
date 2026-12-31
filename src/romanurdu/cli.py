@@ -12,7 +12,7 @@ import typer
 
 from romanurdu import data, testing, tuning
 from romanurdu.clean import tokens
-from romanurdu.reader import Reader
+from romanurdu.reader import BadModel, Reader
 from romanurdu.search import SIMILAR, Index
 from romanurdu.train import build
 
@@ -42,7 +42,10 @@ def _fail(message: str) -> typer.Exit:
 def _load(path: Path, command: str = "romanurdu train") -> Reader:
     if not path.exists():
         raise _fail(f"{path} not found. Run `{command}` first.")
-    return Reader.load(path)
+    try:
+        return Reader.load(path)
+    except BadModel as error:
+        raise _fail(f"{error}. Run `{command}` again.") from error
 
 
 @app.command()
@@ -70,7 +73,10 @@ def train(
         reader = build(folder, splits)
     except data.DataError as error:
         raise _fail(str(error)) from error
-    reader.save(out)
+    try:
+        reader.save(out)
+    except OSError as error:
+        raise _fail(f"cannot write {out}: {error.strerror}") from error
     typer.echo(f"saved {out}, {len(reader.counts):,} words in the list")
 
 

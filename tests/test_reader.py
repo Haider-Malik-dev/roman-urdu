@@ -33,6 +33,13 @@ def test_saved_reader_gives_the_same_answers(reader, tmp_path):
     assert again.read(["kitab", "mohabat"]) == reader.read(["kitab", "mohabat"])
 
 
+def test_a_model_keeps_the_name_it_was_given(reader, tmp_path):
+    path = tmp_path / "small"
+    reader.save(path)
+    assert [file.name for file in tmp_path.iterdir()] == ["small"]
+    assert Reader.load(path).read(["kitab"]) == reader.read(["kitab"])
+
+
 def test_empty_and_unreadable_words_have_no_guess(reader):
     assert reader.read(["", "123"]) == [[], []]
     assert reader.read_message("") == ""

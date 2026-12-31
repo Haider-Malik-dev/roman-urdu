@@ -1,5 +1,7 @@
 import json
+from pathlib import Path
 
+import numpy as np
 import pytest
 from typer.testing import CliRunner
 
@@ -77,6 +79,18 @@ def test_read_before_training_says_what_to_run(tmp_path):
     result = runner.invoke(app, ["read", "kitab", "--model", str(tmp_path / "none.npz")])
     assert result.exit_code == 2
     assert "romanurdu train" in result.output
+
+
+def test_a_damaged_or_foreign_model_is_explained(saved, tmp_path):
+    whole = Path(saved).read_bytes()
+    np.savez(tmp_path / "foreign.npz", weights=np.zeros(3))
+    foreign = (tmp_path / "foreign.npz").read_bytes()
+    for content in (b"", b"junk", whole[: len(whole) // 2], foreign):
+        path = tmp_path / "broken.npz"
+        path.write_bytes(content)
+        result = runner.invoke(app, ["read", "kitab", "--model", str(path)])
+        assert result.exit_code == 2
+        assert "is not a model this version can read. Run `romanurdu train` again." in result.output
 
 
 def test_a_model_that_saw_the_test_words_is_refused(saved):

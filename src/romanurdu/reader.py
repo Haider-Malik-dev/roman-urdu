@@ -8,6 +8,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from pathlib import Path
+from typing import BinaryIO
 
 import numpy as np
 
@@ -19,6 +20,10 @@ CANDIDATES = 40  # readings per word that the word list may reorder
 _MARKS = str.maketrans({"?": "؟", ",": "،", ";": "؛"})
 _MARK = re.compile(r"(?<!\d)[?,;]|[?,;](?!\d)")
 _FULL_STOP = re.compile(r"(?<!\.)\.(?=\s|$)")
+
+
+class BadModel(ValueError):
+    """The file does not hold a model that this version can use."""
 
 
 class Reader:
@@ -72,10 +77,18 @@ class Reader:
     def save(self, path: Path) -> None:
         """Plain arrays only, so opening a model file never runs code from it."""
         path.parent.mkdir(parents=True, exist_ok=True)
+        # Given a name, numpy would add .npz to one without it, and an interrupted run would leave
+        # half a model behind.
+        partial = path.with_name(path.name + ".part")
+        with partial.open("wb") as out:
+            self._write(out)
+        partial.replace(path)
+
+    def _write(self, out: BinaryIO) -> None:
         grams = self.model.ngrams
         about = {**asdict(self.settings), "learned_from": self.learned_from, "size": grams.size}
         np.savez_compressed(
-            path,
+            out,
             about=np.array(json.dumps(about)),
             codes=self.model.codes,
             usage=self.model.usage,
@@ -90,6 +103,13 @@ class Reader:
 
     @classmethod
     def load(cls, path: Path) -> Reader:
+        try:
+            return cls._read(path)
+        except Exception as error:  # a file that is cut short or not a model can raise anything
+            raise BadModel(f"{path} is not a model this version can read") from error
+
+    @classmethod
+    def _read(cls, path: Path) -> Reader:
         with np.load(path, allow_pickle=False) as saved:
             about = json.loads(str(saved["about"]))
             learned_from, size = about.pop("learned_from"), about.pop("size")
