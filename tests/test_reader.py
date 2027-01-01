@@ -1,6 +1,7 @@
 import numpy as np
 import pytest
 
+from romanurdu.clean import words
 from romanurdu.model import Guess, Settings
 from romanurdu.reader import Reader
 
@@ -54,6 +55,37 @@ def test_units_after_a_space_and_codes_are_not_read_as_words(reader, kept):
 
 def test_a_word_next_to_a_number_is_still_read(reader):
     assert reader.read_message("2 din-raat 3 raat-5 din") == "2 دن-رات 3 رات-5 دن"
+
+
+@pytest.mark.parametrize(
+    ("typed", "urdu"),
+    [
+        ("Assalam o alaikum", "السلام علیکم"),
+        ("asalam-o-alikum", "السلام علیکم"),
+        ("assalamualaikum", "السلام علیکم"),
+        ("As-salamu alaykum", "السلام علیکم"),
+        ("Aslam u Alaikum", "السلام علیکم"),
+        ("walaikum salam", "وعلیکم السلام"),
+        ("Wa alaikum assalam", "وعلیکم السلام"),
+        ("inshallah", "ان شاء اللہ"),
+        ("In sha Allah", "ان شاء اللہ"),
+        ("wa rahmatullahi", "ورحمۃ اللہ"),
+        ("wa barkatuh", "وبرکاتہ"),
+        ("Masha Allah", "ماشاء اللہ"),
+        ("jazakallah", "جزاک اللہ"),
+        ("alhamdulillah", "الحمد للہ"),
+        ("bismillah", "بسم اللہ"),
+    ],
+)
+def test_greetings_and_set_phrases_are_written_as_they_should_be(reader, typed, urdu):
+    assert reader.read_message(f"{typed}, kitab. Din") == f"{urdu}، کتاب۔ دن"
+    (phrase, _, _) = words(f"{typed}, kitab. Din")
+    assert (phrase.text, phrase.written) == (typed, urdu)
+
+
+def test_a_name_or_a_bare_greeting_is_not_a_set_phrase(reader):
+    assert not any(t.written for t in words("salam Aslam bhai, kalam insan Abdullah mashal lena"))
+    assert reader.read_message("salam, kitab") == "سلام، کتاب"
 
 
 def test_saved_reader_gives_the_same_answers(reader, tmp_path):

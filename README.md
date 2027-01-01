@@ -9,7 +9,7 @@ finds a word however it was spelled, in either script.
 
 ```
 $ romanurdu read "Assalam o alaikum, mera order abhi tak nahi aya. Kab tak milega?"
-السلام و علیکم، میرا آرڈر ابھی تک نہیں آیا۔ کب تک ملےگا؟
+السلام علیکم، میرا آرڈر ابھی تک نہیں آیا۔ کب تک ملےگا؟
 
 $ romanurdu find shikayat examples/messages.txt
 1: Bijli ka bill bohat zyada aya hai, meri shikayat darj karein  [shikayat 1.00]
@@ -198,6 +198,9 @@ After training nothing needs a network, and no message leaves your computer.
 - **Neighbours are counted, not learned.** Of the word pairs in the Wikipedia text, the 548,000 that
   occur more than once are kept. For every word the chances of all readings of the whole sentence are
   added up (forward-backward). A number counts as a word, so "2 din" is "2 days" and not "2 religion".
+- **Greetings come from a short list.** "Assalam o alaikum", "asalam-o-alikum", "inshallah" and a few
+  more set phrases have one way to be written in Urdu script, so their letters are not read one by
+  one. The sentences above were scored without this.
 - **Search compares readings, not spellings.** Every word becomes its likely Urdu readings with their
   chances. Letters that sound the same count as one. Two words match when their readings overlap,
   which is also why it works across scripts.

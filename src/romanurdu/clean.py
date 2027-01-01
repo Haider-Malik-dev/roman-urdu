@@ -41,6 +41,24 @@ AS_IS = re.compile(
     rf"|\b(?:{_CODES})\b(?!,\d)",
     re.IGNORECASE,
 )
+# Set phrases from Arabic. Typed by sound they have many spellings, and word by word the greeting
+# came out as "Islam".
+_SALAM = r"[au]s+[\s-]?s?a*la+m+"
+_ALAIKUM = r"al+[aei]*[iy]*k[uo]*m"
+_ALLAH = r"[\s-]?[au]?l+a+h\b"
+_PHRASES = {
+    rf"{_SALAM}[\s-]*(?:[aou]a?[\s-]*)?{_ALAIKUM}": "السلام علیکم",
+    rf"(?:wa?|o)[\s-]?{_ALAIKUM}[\s-]*(?:{_SALAM}|salaa?m)": "وعلیکم السلام",
+    rf"in[\s-]?sha+{_ALLAH}": "ان شاء اللہ",
+    rf"ma+[\s-]?sha+{_ALLAH}": "ماشاء اللہ",
+    rf"jaza+k{_ALLAH}": "جزاک اللہ",
+    rf"subha+n{_ALLAH}": "سبحان اللہ",
+    r"al[\s-]?ham[dt]u?[\s-]?l+il+a+h": "الحمد للہ",
+    r"bis[\s-]?mil+a+h": "بسم اللہ",
+    r"wa?[\s-]?rah?matul+a+h[iu]?": "ورحمۃ اللہ",
+    r"wa?[\s-]?bara?ka+tuh[ou]?": "وبرکاتہ",
+}
+_PHRASE = re.compile("|".join(rf"(\b{spelling}\b)" for spelling in _PHRASES), re.IGNORECASE)
 # A short vowel is a mark on a letter, as in "اُس". Python does not count marks as part of a word.
 _LETTER = r"[^\W\d_][\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]*"
 _WORD = re.compile(rf"(?:{_LETTER})+(?:['’](?:{_LETTER})+)*")
@@ -51,6 +69,7 @@ class Token(NamedTuple):
     start: int
     word: str
     is_urdu: bool
+    written: str = ""  # in Urdu script, where that is known without reading the letters
 
 
 def urdu(word: str) -> str:
@@ -77,10 +96,23 @@ def tokens(message: str) -> list[Token]:
 
 
 def words(message: str) -> list[Token]:
-    """The tokens of a message without units and amounts."""
+    """The tokens of a message without units and amounts. A set phrase is one token."""
     keep = [match.span() for match in AS_IS.finditer(message)]
-    return [
+    phrases = [
+        Token(
+            match[0],
+            match.start(),
+            roman(match[0]),
+            False,
+            [*_PHRASES.values()][match.lastindex - 1],
+        )
+        for match in _PHRASE.finditer(message)
+        if not any(start < match.end() and match.start() < end for start, end in keep)
+    ]
+    keep += [(phrase.start, phrase.start + len(phrase.text)) for phrase in phrases]
+    single = [
         token
         for token in tokens(message)
         if not any(start <= token.start < end for start, end in keep)
     ]
+    return sorted([*single, *phrases], key=lambda token: token.start)

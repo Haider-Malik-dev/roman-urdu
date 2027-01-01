@@ -72,8 +72,10 @@ class Reader:
         self, message: str, words: Sequence[clean.Token], most: int = 5
     ) -> list[list[Guess]]:
         """Readings of words in a message. The words next to each one help to choose."""
-        alone = iter(self.read([token.word for token in words if not token.is_urdu], CHOICES))
-        readings = [[Guess(t.word, 1.0)] if t.is_urdu else next(alone) for t in words]
+        known = [token.word if token.is_urdu else token.written for token in words]
+        unknown = [t.word for t, written in zip(words, known, strict=True) if not written]
+        alone = iter(self.read(unknown, CHOICES))
+        readings = [[Guess(written, 1.0)] if written else next(alone) for written in known]
         fixed = [Guess(NUMBER, 1.0)]
         found: list[list[Guess]] = [[] for _ in words]
         for row in rows(message, words, [bool(guesses) for guesses in readings]):
