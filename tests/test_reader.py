@@ -88,6 +88,29 @@ def test_a_name_or_a_bare_greeting_is_not_a_set_phrase(reader):
     assert reader.read_message("salam, kitab") == "سلام، کتاب"
 
 
+@pytest.mark.parametrize(
+    ("typed", "urdu"),
+    [
+        ("SMS", "ایس ایم ایس"),
+        ("CNIC", "سی این آئی سی"),
+        ("PTCL", "پی ٹی سی ایل"),
+        ("ATM", "اے ٹی ایم"),
+        ("TV", "ٹی وی"),
+        ("sms", "ایس ایم ایس"),
+    ],
+)
+def test_abbreviations_are_written_by_the_names_of_their_letters(reader, typed, urdu):
+    assert reader.read_message(f"mera {typed}, kitab") == (
+        reader.read_message(f"mera {urdu}, kitab")
+    )
+    assert urdu in reader.read_message(f"mera {typed}, kitab")
+
+
+def test_other_words_in_capitals_are_read(reader):
+    assert reader.read_message("DIN ko") == reader.read_message("din ko")
+    assert reader.read_message("KTB DIN") == reader.read_message("ktb din")  # all in capitals
+
+
 def test_saved_reader_gives_the_same_answers(reader, tmp_path):
     path = tmp_path / "models" / "small.npz"
     reader.save(path)

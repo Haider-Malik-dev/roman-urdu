@@ -201,6 +201,10 @@ After training nothing needs a network, and no message leaves your computer.
 - **Greetings come from a short list.** "Assalam o alaikum", "asalam-o-alikum", "inshallah" and a few
   more set phrases have one way to be written in Urdu script, so their letters are not read one by
   one. The sentences above were scored without this.
+- **Abbreviations are written by the names of their letters,** as people say them: "CNIC" becomes
+  سی این آئی سی. That holds for words in capitals without a vowel and for a list of common ones with
+  one, such as "FIR". Any other word in capitals may be somebody raising their voice, so it is read.
+  The sentences above were scored without this too.
 - **Search compares readings, not spellings.** Every word becomes its likely Urdu readings with their
   chances. Letters that sound the same count as one. Two words match when their readings overlap,
   which is also why it works across scripts.

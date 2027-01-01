@@ -59,6 +59,18 @@ _PHRASES = {
     r"wa?[\s-]?bara?ka+tuh[ou]?": "وبرکاتہ",
 }
 _PHRASE = re.compile("|".join(rf"(\b{spelling}\b)" for spelling in _PHRASES), re.IGNORECASE)
+# "SMS" is said letter by letter and is written that way too. With a vowel in it, a word in capitals
+# can also be one that somebody stresses ("ABHI chahiye"), so those come from a list.
+_NAMES = (
+    "اے بی سی ڈی ای ایف جی ایچ آئی جے کے ایل ایم این او پی کیو آر ایس ٹی یو وی ڈبلیو ایکس وائی زیڈ"
+)
+_LETTER_NAMES = dict(zip(LATIN, _NAMES.split(), strict=True))
+_KNOWN = r"(?i:atm|cctv|cnic|otp|ptcl|sms|tv|usb)"
+_SPELLED = re.compile(rf"\b{_KNOWN}\b")
+_SPELLED_IN_CAPITALS = re.compile(
+    rf"\b(?:{_KNOWN}|[B-DF-HJ-NP-TV-Z]{{2,5}}|A[CI]|AP[IK]|[BM]A|BISP|CEO|DHA|F[BI]A|FIR|IBAN|ICU"
+    r"|I[DT]|IELTS|IMEI|IMF|LED|MNA|MPA|NICOP|PIA|UAE|UK|UPS|USA)\b"
+)
 # A short vowel is a mark on a letter, as in "اُس". Python does not count marks as part of a word.
 _LETTER = r"[^\W\d_][\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]*"
 _WORD = re.compile(rf"(?:{_LETTER})+(?:['’](?:{_LETTER})+)*")
@@ -97,6 +109,9 @@ def tokens(message: str) -> list[Token]:
 
 def words(message: str) -> list[Token]:
     """The tokens of a message without units and amounts. A set phrase is one token."""
+    # Where everything is in capitals, they say nothing.
+    pattern = _SPELLED_IN_CAPITALS if re.search("[a-z]", message) else _SPELLED
+    spelled = {match.start(): match[0] for match in pattern.finditer(message)}
     keep = [match.span() for match in AS_IS.finditer(message)]
     phrases = [
         Token(
@@ -111,7 +126,9 @@ def words(message: str) -> list[Token]:
     ]
     keep += [(phrase.start, phrase.start + len(phrase.text)) for phrase in phrases]
     single = [
-        token
+        token._replace(written=" ".join(_LETTER_NAMES[letter] for letter in token.word))
+        if spelled.get(token.start) == token.text
+        else token
         for token in tokens(message)
         if not any(start <= token.start < end for start, end in keep)
     ]
