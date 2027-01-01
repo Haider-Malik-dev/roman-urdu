@@ -30,11 +30,15 @@ _NOT_URDU = re.compile(f"[^{URDU}]")
 _NOT_LATIN = re.compile("[^a-z]")
 _STRETCHED = re.compile(r"(.)\1{2,}")
 LINK = re.compile(r"\S+@\S+|(?:https?://|www\.)\S+")
-# Not Urdu words, though they are in Roman letters: "5kg", "3rd", "Rs. 500".
-_UNITS = "kg|gm?|mg|km|cm|mm|m|ml|ltr|l|am|pm|hrs?|mins?|gb|mb|tb|k|st|nd|rd|th"
+# Not Urdu words, though they are in Roman letters: "5kg", "5 pm", "3rd", "Rs. 500", "B-12", "b4".
+_UNITS = "kg|gm|mg|km|cm|mm|ml|ltr|am|pm|hrs?|mins?|gb|mb"
+# With a space before them these could be words: "2 m", "3 k baad" (after 3).
+_JOINED_UNITS = "g|m|l|tb|k|st|nd|rd|th"
+_CODES = r"(?:[a-z]|(?-i:[A-Z]{2,5}))-\d[\w/]*|\d+-[a-z]|[a-z]{1,3}\d\w*"
 AS_IS = re.compile(
-    rf"{LINK.pattern}|(?<![\d.,])[\d.,]*\d(?:{_UNITS})\b"
-    r"|\brs\.?(?=\s*\d)|(?<=\d)\s?rs\b\.?(?!\w)",
+    rf"{LINK.pattern}|(?<![\d.,])[\d.,]*\d(?:\s?(?:{_UNITS})|(?:{_JOINED_UNITS}))\b"
+    r"|\b(?:rs|pkr)\b\.?(?=\s*\d)|\b(?:rs|pkr)(?=\d)|(?<=\d)\s?(?:rs|pkr)\b\.?(?!\w)"
+    rf"|\b(?:{_CODES})\b(?!,\d)",
     re.IGNORECASE,
 )
 # A short vowel is a mark on a letter, as in "اُس". Python does not count marks as part of a word.

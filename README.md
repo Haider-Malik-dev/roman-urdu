@@ -210,6 +210,8 @@ After training nothing needs a network, and no message leaves your computer.
   are invented.
 - Only the words right next to each other help, and only as Wikipedia uses them. Chats talk about
   other things, in other words.
+- What is not an Urdu word is meant to stay as it was typed: links, "Rs. 500", "5 pm", "B-12". It has
+  to look like one of those, so "2mro" is read as if it were Urdu.
 - Neat spacing is not restored. "milega" comes out as ملےگا, where many would write ملے گا.
 - Search finds words, not meanings: "shikayat" does not find "complaint".
 

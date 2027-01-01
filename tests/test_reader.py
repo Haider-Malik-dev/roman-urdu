@@ -32,6 +32,30 @@ def test_units_and_amounts_are_not_read_as_words(reader):
     assert reader.read_message("kitab1din") == "کتاب1دن"
 
 
+@pytest.mark.parametrize(
+    "kept",
+    [
+        "5 pm",
+        "10 AM",
+        "2.5 kg",
+        "B-12",
+        "14-B",
+        "G-9/1",
+        "COVID-19",
+        "H7N3",
+        "b4",
+        "PKR 500",
+        "Rs1,500",
+    ],
+)
+def test_units_after_a_space_and_codes_are_not_read_as_words(reader, kept):
+    assert reader.read_message(f"din {kept} kitab") == f"دن {kept} کتاب"
+
+
+def test_a_word_next_to_a_number_is_still_read(reader):
+    assert reader.read_message("2 din-raat 3 raat-5 din") == "2 دن-رات 3 رات-5 دن"
+
+
 def test_saved_reader_gives_the_same_answers(reader, tmp_path):
     path = tmp_path / "models" / "small.npz"
     reader.save(path)
