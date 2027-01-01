@@ -161,6 +161,7 @@ romanurdu train                      # about two minutes, no GPU
 romanurdu read "zindagi bohat khubsurat hai"
 romanurdu read - --json < message.txt
 romanurdu find shikayat messages.txt --similar 0.05
+romanurdu find "bijli bill" messages.txt    # messages with both words, in any order
 pytest                               # a short word list, no download
 ```
 

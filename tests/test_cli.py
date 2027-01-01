@@ -88,10 +88,23 @@ def test_find_says_why_a_file_cannot_be_read(saved, tmp_path):
         assert reason in result.output
 
 
-def test_find_wants_one_word(saved, tmp_path):
-    result = runner.invoke(app, ["find", "do lafz", str(tmp_path / "x.txt"), "--model", saved])
+def test_find_wants_all_of_several_words_in_any_order(saved, tmp_path):
+    messages = tmp_path / "messages.txt"
+    messages.write_text(
+        "bijli bahar hai\nkitaab ki dukaan kal\nکل کتاب\nkitab naya\n", encoding="utf-8"
+    )
+    result = runner.invoke(app, ["find", "kal kitab", str(messages), "--model", saved])
+    assert result.exit_code == 0, result.output
+    *found, total = result.output.splitlines()
+    assert [line[0] for line in found] == ["2", "3"]
+    assert "kitaab" in found[0].partition("[")[2] and "kal 1.00" in found[0]
+    assert total == "2 of 4 messages"
+
+
+def test_find_wants_a_word(saved, tmp_path):
+    result = runner.invoke(app, ["find", "2 ?", str(tmp_path / "x.txt"), "--model", saved])
     assert result.exit_code == 2
-    assert "exactly one word" in result.output
+    assert "give a word to look for" in result.output
 
 
 def test_read_before_training_says_what_to_run(tmp_path):

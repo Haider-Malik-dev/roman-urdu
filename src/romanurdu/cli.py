@@ -131,29 +131,36 @@ def _read_text(file: Path) -> str:
 
 @app.command()
 def find(
-    word: Annotated[str, typer.Argument(help="One word, in Roman letters or in Urdu script")],
+    words: Annotated[
+        str, typer.Argument(help="A word, or several in quotes, in Roman letters or in Urdu script")
+    ],
     file: Annotated[Path, typer.Argument(help="Text file with one message per line, or -")],
     model: ModelPath = DEFAULT_MODEL,
     similar: Annotated[
         float, typer.Option(min=0.01, max=1.0, help="Lower finds more, and more wrong ones")
     ] = SIMILAR,
 ) -> None:
-    """Print the messages that contain a word, however it was spelled and in either script."""
-    query = [(token.word, token.is_urdu) for token in clean.tokens(word)]
-    if len(query) != 1:
-        raise _fail("give exactly one word to look for")
+    """Print the messages that hold a word, or all of several, in any spelling and either script."""
+    query = list(dict.fromkeys((token.word, token.is_urdu) for token in clean.tokens(words)))
+    if not query:
+        raise _fail("give a word to look for")
     reader = _load(model)
     lines = _read_text(file).splitlines()
     found = [clean.tokens(line) for line in lines]
     index = Index(reader.model, [(token.word, token.is_urdu) for line in found for token in line])
-    matches = index.find(query, similar)[0]
+    matches = index.find(query, similar)
     count = 0
     for number, (line, parts) in enumerate(zip(lines, found, strict=True), 1):
-        hits = {t.text: matches[t.word, t.is_urdu] for t in parts if (t.word, t.is_urdu) in matches}
-        if hits:
+        hits: dict[str, float] = {}
+        for token in parts:
+            for like in matches:
+                if score := like.get((token.word, token.is_urdu)):
+                    hits[token.text] = max(score, hits.get(token.text, 0.0))
+        said = {(token.word, token.is_urdu) for token in parts}
+        if all(said & like.keys() for like in matches):
             count += 1
-            said = ", ".join(f"{text} {score:.2f}" for text, score in hits.items())
-            typer.echo(f"{number}: {line}  [{said}]")
+            scores = ", ".join(f"{text} {score:.2f}" for text, score in hits.items())
+            typer.echo(f"{number}: {line}  [{scores}]")
     typer.echo(f"{count} of {len(lines)} messages")
 
 
