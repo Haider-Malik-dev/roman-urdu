@@ -111,6 +111,11 @@ def test_other_words_in_capitals_are_read(reader):
     assert reader.read_message("KTB DIN") == reader.read_message("ktb din")  # all in capitals
 
 
+def test_a_chat_word_without_its_vowels_is_no_abbreviation():
+    said = words("yeh BHT zyada hai, SB log KB se GHR par hain, CNIC aur KBC bhi")
+    assert [token.text for token in said if token.written] == ["CNIC", "KBC"]
+
+
 def test_saved_reader_gives_the_same_answers(reader, tmp_path):
     path = tmp_path / "models" / "small.npz"
     reader.save(path)

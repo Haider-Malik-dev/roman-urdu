@@ -66,10 +66,15 @@ _NAMES = (
 )
 _LETTER_NAMES = dict(zip(LATIN, _NAMES.split(), strict=True))
 _KNOWN = r"(?i:atm|cctv|cnic|otp|ptcl|sms|tv|usb)"
+# Chats leave the vowels out of common words, and "BHT zyada" is a stressed "bohat", not letters.
+_CLIPPED = (
+    "BHR|BHT|BS|DR|GHR|HM+|HN|JB|JLD|KB|KCH|KHTM|KR|KRN|KYN|LKN|MGR|MJH|MJHY|MR|MRS|MSG|NH|NHN|PHR"
+    "|PLS|PLZ|RH|RHN|SB|SHB|SHKR|SMJH|SRF|THK|THX|TM|WRN|YR|ZRR"
+)
 _SPELLED = re.compile(rf"\b{_KNOWN}\b")
 _SPELLED_IN_CAPITALS = re.compile(
-    rf"\b(?:{_KNOWN}|[B-DF-HJ-NP-TV-Z]{{2,5}}|A[CI]|AP[IK]|[BM]A|BISP|CEO|DHA|F[BI]A|FIR|IBAN|ICU"
-    r"|I[DT]|IELTS|IMEI|IMF|LED|MNA|MPA|NICOP|PIA|UAE|UK|UPS|USA)\b"
+    rf"\b(?:{_KNOWN}|(?!(?:{_CLIPPED})\b)[B-DF-HJ-NP-TV-Z]{{2,5}}|A[CI]|AP[IK]|[BM]A|BISP|CEO|DHA"
+    r"|F[BI]A|FIR|IBAN|ICU|I[DT]|IELTS|IMEI|IMF|LED|MNA|MPA|NICOP|PIA|UAE|UK|UPS|USA)\b"
 )
 # A short vowel is a mark on a letter, as in "اُس". Python does not count marks as part of a word.
 _LETTER = r"[^\W\d_][\u0300-\u036f\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]*"
